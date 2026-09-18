@@ -6,8 +6,6 @@ import IconHome from '../assets/IconHome.vue';
 import IconChart from '../assets/IconChart.vue';
 import IconBills from '../assets/IconBills.vue';
 import IconSettings from '../assets/IconSettings.vue';
-import IconElectric from '../assets/IconElectric.vue';
-
 
 const navigationLinks = ref<NavLinkInfo[]>(
     [

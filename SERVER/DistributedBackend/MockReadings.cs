@@ -1,9 +1,9 @@
 using System.ComponentModel.DataAnnotations;
 using static System.Random;
 
-class MockReadings
+static class MockReadings
 {
-    public List<Reading> GenerateMockReadings()
+    public static List<Reading> GenerateMockReadings()
     {
         // Will generate 20 readings and add them to the list
         List<Reading> mockReadingsList = [];

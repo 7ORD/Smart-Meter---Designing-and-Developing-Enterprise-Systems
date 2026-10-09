@@ -1,13 +1,13 @@
 class Reading
 {
     // timestamp, and value
-    private System.DateTime timeStamp;
-    public double reading;
+    private readonly System.DateTime timeStamp;
+    public readonly double reading;
 
-    public Reading(DateTime t, double r)
+    public Reading(DateTime timeStamp, double reading)
     {
-        timeStamp = t;
-        reading = r;
+        this.timeStamp = timeStamp;
+        this.reading = reading;
     }
 
     public override string ToString()

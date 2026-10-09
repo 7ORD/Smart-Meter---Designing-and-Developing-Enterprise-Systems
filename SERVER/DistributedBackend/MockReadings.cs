@@ -12,7 +12,7 @@ static class MockReadings
 
         for (int i = 0; i < 20; i++)
         {
-            // Generate new reading
+            // Generate new reading (trying to make number look realistic)
             var random = fixedRand.NextDouble()*1000;
             var timeStamp = DateTime.Today;
             timeStamp = timeStamp.AddMonths(-monthInt);

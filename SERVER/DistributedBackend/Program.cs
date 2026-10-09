@@ -21,7 +21,7 @@ class Program
 
         foreach (var meter in ClientStore.Values)
         {
-            Console.WriteLine($"Client id: {meter.GetClientId()} - {meter.GetLatestReading()}");
+            Console.WriteLine($"Client id: {meter.GetClientId()} - {meter.GetLatestReading()} - usage {meter.GetLatestUsage():F3} kWh");
         }
     }
 }

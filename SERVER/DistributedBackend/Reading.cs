@@ -1,5 +1,6 @@
 class Reading
 {
+    // AL NOTE to self - start all readings at 0
     // timestamp, and value
     private readonly System.DateTime timeStamp;
     public readonly double reading;
@@ -12,6 +13,6 @@ class Reading
 
     public override string ToString()
     {
-        return $"{timeStamp}: Reading {reading.ToString("F3")}";
+        return $"{timeStamp}: Reading {reading.ToString("00000.000")}";
     }
 }

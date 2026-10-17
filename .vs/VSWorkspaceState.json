@@ -1,8 +1,9 @@
 {
   "ExpandedNodes": [
     "",
-    "\\AS MQTT SERVER"
+    "\\Smart Meter Server",
+    "\\Smart Meter Server\\Repositories"
   ],
-  "SelectedNode": "\\AS MQTT SERVER",
+  "SelectedNode": "\\Smart Meter Server\\Smart Meter Server.csproj",
   "PreviewInSolutionExplorer": false
 }

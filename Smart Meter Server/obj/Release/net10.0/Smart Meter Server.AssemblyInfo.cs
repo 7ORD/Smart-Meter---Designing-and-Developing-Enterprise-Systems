@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Smart Meter Server")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+dc2f2e487900bad5bb4729c8ae3bda13a2947afd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+360151828e080871b1251e9e76f52875ddaf3e0e")]
 [assembly: System.Reflection.AssemblyProductAttribute("Smart Meter Server")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Smart Meter Server")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

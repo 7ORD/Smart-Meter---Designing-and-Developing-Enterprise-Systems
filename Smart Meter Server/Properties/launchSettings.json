@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "Smart Meter Server": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}

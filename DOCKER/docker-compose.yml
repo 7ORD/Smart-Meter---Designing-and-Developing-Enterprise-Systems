@@ -1,0 +1,11 @@
+# Runs the MQTT broker for the whole team.
+# Start it from this folder with:  docker compose up -d
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2.0.20
+    container_name: mosquitto
+    ports:
+      - "1883:1883"
+    volumes:
+      - ./mosquitto/config:/mosquitto/config
+    restart: unless-stopped

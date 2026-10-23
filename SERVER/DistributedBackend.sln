@@ -1,35 +1,12 @@
-﻿Microsoft Visual Studio Solution File, Format Version 12.00
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DistributedBackend", "DistributedBackend\DistributedBackend.csproj", "{8C948C4D-CAA5-496B-A371-3E5F529630AA}"
-EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
 		Release|Any CPU = Release|Any CPU
-	EndGlobalSection
-	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{49E1D1C4-7168-423F-8CED-0945887C1E2D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{49E1D1C4-7168-423F-8CED-0945887C1E2D}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{49E1D1C4-7168-423F-8CED-0945887C1E2D}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{49E1D1C4-7168-423F-8CED-0945887C1E2D}.Release|Any CPU.Build.0 = Release|Any CPU
-		{19031694-11BB-4FDA-88EC-2A6296968DE6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{19031694-11BB-4FDA-88EC-2A6296968DE6}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{19031694-11BB-4FDA-88EC-2A6296968DE6}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{19031694-11BB-4FDA-88EC-2A6296968DE6}.Release|Any CPU.Build.0 = Release|Any CPU
-		{E4957613-9BEA-47CA-8D7D-EB442AFC686A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{E4957613-9BEA-47CA-8D7D-EB442AFC686A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{E4957613-9BEA-47CA-8D7D-EB442AFC686A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{E4957613-9BEA-47CA-8D7D-EB442AFC686A}.Release|Any CPU.Build.0 = Release|Any CPU
-		{5B1EADCE-B1AC-4C32-AE6A-713A02846025}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{5B1EADCE-B1AC-4C32-AE6A-713A02846025}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{5B1EADCE-B1AC-4C32-AE6A-713A02846025}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{5B1EADCE-B1AC-4C32-AE6A-713A02846025}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8C948C4D-CAA5-496B-A371-3E5F529630AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8C948C4D-CAA5-496B-A371-3E5F529630AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8C948C4D-CAA5-496B-A371-3E5F529630AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8C948C4D-CAA5-496B-A371-3E5F529630AA}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

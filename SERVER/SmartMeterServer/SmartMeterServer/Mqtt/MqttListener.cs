@@ -83,7 +83,8 @@ public class MqttListener
             }
             else
             {
-                Console.WriteLine($"Reading from {reading.MeterId}: {reading.Kwh} kWh at {reading.Timestamp:HH:mm:ss}");
+                // Handle Readings Through the billing service to calculate a bill
+                Console.WriteLine(reading.ToString());
             }
         }
         catch (JsonException)

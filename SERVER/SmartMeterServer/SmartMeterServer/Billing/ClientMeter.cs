@@ -1,8 +1,14 @@
+// AL: This can possibly be removed if meters are stored as their IDs from the readings?
+// AL: This might be overcomplicating - A dictionary with key:MeterId value:List<Readings> might be enough?
+
+using SmartMeterServer.Messages;
+
+namespace SmartMeterServer.Billing;
 class ClientMeter
 {
     private string clientId; //readonly?
-    List<Reading> readingsList;
-    Reading latestReading;
+    List<MeterReading> readingsList;
+    MeterReading latestReading;
 
     public ClientMeter(string clientId)
     {
@@ -10,19 +16,19 @@ class ClientMeter
     }
     
     // This constructor can be used on client creation to pass in the generated readings from MockReadings
-    public ClientMeter(string clientId, List<Reading> initialReading)
+    public ClientMeter(string clientId, List<MeterReading> initialReading)
     {
         this.clientId = clientId;
         readingsList = initialReading;
         latestReading = readingsList.Last();
     }
 
-    public Reading GetLatestReading()
+    public MeterReading GetLatestReading()
     {
         return latestReading;
     }
 
-    public (Reading previous, Reading latest) GetLatestTwoReadings()
+    public (MeterReading previous, MeterReading latest) GetLatestTwoReadings()
     {
         var previous = readingsList[readingsList.Count - 2];
         var latest = readingsList[readingsList.Count - 1];
@@ -30,14 +36,14 @@ class ClientMeter
         // AL NOTE - Need to consider error handling (if there's no previous readings etc)
     }
     
-    public double GetLatestUsage()
+    public decimal GetLatestUsage()
     {
         var readings = GetLatestTwoReadings();
-        return readings.latest.reading - readings.previous.reading;
+        return readings.latest.Kwh - readings.previous.Kwh;
     }
 
     // Assumes reading is a running total - QUESTION: are readings going to be sent as running totals or as the difference between latest two readings?
-    public void AddReading(Reading reading)
+    public void AddReading(MeterReading reading)
     {
         latestReading = reading;
         readingsList.Add(reading);

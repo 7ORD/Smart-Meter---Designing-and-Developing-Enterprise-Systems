@@ -1,5 +1,6 @@
-﻿using SmartMeterServer.Messages;
+﻿using SmartMeterServer.Mqtt;
 using MQTTnet;
+
 
 Console.WriteLine("Smart Meter Server is running...");
 
@@ -7,12 +8,26 @@ Console.WriteLine("Smart Meter Server is running...");
 var mqttVersion = typeof(MqttClientFactory).Assembly.GetName().Version;
 Console.WriteLine($"MQTTnet Version: {mqttVersion}");
 
-// Quick check of the message format: build a reading, turn it into JSON, then back again.
-var sample = new MeterReading(Guid.NewGuid(), "meter-001", DateTimeOffset.UtcNow, 1234.567m);
+// Connect to the broker running in Docker and start listening for readings.
+var listener = new MqttListener("localhost", 1883);
+await listener.StartAsync();
 
-var json = MessageJson.Serialize(sample);
-Console.WriteLine($"Topic: {Topics.Readings(sample.MeterId)}");
-Console.WriteLine($"JSON:  {json}");
+// Keep running until Ctrl+C is pressed.
+Console.WriteLine("Press Ctrl+C to stop.");
+var stop = new CancellationTokenSource();
+Console.CancelKeyPress += (sender, e) =>
+{
+    e.Cancel = true;   // don't kill the program instantly...
+    stop.Cancel();     // ...let it finish below instead
+};
 
-var readBack = MessageJson.Deserialize<MeterReading>(json);
-Console.WriteLine($"Read back: {readBack}");
+try
+{
+    await Task.Delay(Timeout.Infinite, stop.Token);
+}
+catch (OperationCanceledException)
+{
+  
+}
+
+await listener.StopAsync();

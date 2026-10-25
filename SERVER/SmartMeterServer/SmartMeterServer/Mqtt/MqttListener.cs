@@ -1,5 +1,6 @@
 ﻿using MQTTnet;
 using MQTTnet.Protocol;
+using SmartMeterServer.Billing;
 using SmartMeterServer.Messages;
 using System.Text.Json;
 
@@ -84,7 +85,7 @@ public class MqttListener
             else
             {
                 // Handle Readings Through the billing service to calculate a bill
-                Console.WriteLine(reading.ToString());
+                BillService.HandleReading(reading);
             }
         }
         catch (JsonException)

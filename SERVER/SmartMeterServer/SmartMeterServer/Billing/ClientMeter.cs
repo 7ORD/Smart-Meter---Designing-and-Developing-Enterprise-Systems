@@ -4,11 +4,11 @@
 using SmartMeterServer.Messages;
 
 namespace SmartMeterServer.Billing;
-class ClientMeter
+public class ClientMeter
 {
     private string clientId; //readonly?
-    List<MeterReading> readingsList;
-    MeterReading latestReading;
+    readonly List<MeterReading> readingsList = [];
+    MeterReading? latestReading;
 
     public ClientMeter(string clientId)
     {
@@ -30,8 +30,8 @@ class ClientMeter
 
     public (MeterReading previous, MeterReading latest) GetLatestTwoReadings()
     {
-        var previous = readingsList[readingsList.Count - 2];
-        var latest = readingsList[readingsList.Count - 1];
+        var previous = readingsList[^2];
+        var latest = readingsList[^1];
         return (previous, latest);
         // AL NOTE - Need to consider error handling (if there's no previous readings etc)
     }

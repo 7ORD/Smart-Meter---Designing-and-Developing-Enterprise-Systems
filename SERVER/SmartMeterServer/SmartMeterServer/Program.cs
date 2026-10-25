@@ -1,5 +1,8 @@
 ﻿using SmartMeterServer.Mqtt;
 using MQTTnet;
+using SmartMeterServer.Billing;
+using System.Collections.Concurrent;
+using SmartMeterServer.Data;
 
 
 Console.WriteLine("Smart Meter Server is running...");
@@ -8,8 +11,13 @@ Console.WriteLine("Smart Meter Server is running...");
 var mqttVersion = typeof(MqttClientFactory).Assembly.GetName().Version;
 Console.WriteLine($"MQTTnet Version: {mqttVersion}");
 
+// Create the clientStore and billService and MockReadingRepository
+ConcurrentDictionary<string, ClientMeter> clientStore = new();
+IReadingRepository mockReadingRepository = new MockReadingRepository();
+var billService = new BillService(clientStore, mockReadingRepository);
+
 // Connect to the broker running in Docker and start listening for readings.
-var listener = new MqttListener("localhost", 1883);
+var listener = new MqttListener("localhost", 1883, billService);
 await listener.StartAsync();
 
 // Keep running until Ctrl+C is pressed.

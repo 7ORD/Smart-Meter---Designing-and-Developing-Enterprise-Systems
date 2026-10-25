@@ -18,11 +18,13 @@ public class MqttListener
     private readonly int _port;
     private readonly IMqttClient _client;
 
-    public MqttListener(string host, int port)
+    private readonly BillService _billService;
+    public MqttListener(string host, int port, BillService billService)
     {
         _host = host;
         _port = port;
         _client = new MqttClientFactory().CreateMqttClient();
+        _billService = billService;
 
         // Whenever a message arrives, MQTTnet will call OnMessageReceivedAsync.
         _client.ApplicationMessageReceivedAsync += OnMessageReceivedAsync;
@@ -85,7 +87,7 @@ public class MqttListener
             else
             {
                 // Handle Readings Through the billing service to calculate a bill
-                BillService.HandleReading(reading);
+                _billService.HandleReading(reading);
             }
         }
         catch (JsonException)

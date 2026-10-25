@@ -1,3 +1,5 @@
+
+namespace SmartMeterServer.Billing;
 static class BillCalculator
 {
     // electricity price

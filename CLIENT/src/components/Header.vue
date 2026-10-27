@@ -25,7 +25,7 @@ const navigationLinks = ref<NavLinkInfo[]>(
             icon: IconBills
         },
         {
-            label: "Settings",
+            label: "Status",
             to: "/settings",
             icon: IconSettings
         }
@@ -34,13 +34,13 @@ const navigationLinks = ref<NavLinkInfo[]>(
 </script>
 
 <template>
-    <div class="header flex flex-col w-full bg-header drop-shadow-md drop-shadow-black/50">
+    <div class="header flex flex-row w- py-4 bg-header drop-shadow-md drop-shadow-black/50">
 
-        <div class="pt-8 flex flex-row gap-3 my-auto px-8 text-white text-3xl">
+        <div class="flex flex-row gap-3 px-8 text-white text-3xl my-auto">
             Smart Meter
         </div>
 
-        <div class="flex flex-row px-8 pb-8 py-3 text-white gap-3">
+        <div class="flex flex-row px-8 text-white gap-3 ml-auto my-auto">
             <NavLink v-for="link in navigationLinks" :link="link" />
         </div>
     </div>

@@ -19,7 +19,7 @@ const isCurrentRoute = computed(() =>
 
 <template>
     <button @click="router.push(p.link.to)"
-        class="flex flex-row gap-3 py-1 px-5 rounded-2xl hover:bg-white/20 duration-200 cursor-pointer"
+        class="flex flex-row gap-3 py-3 px-5 rounded-full hover:bg-white/20 duration-200 cursor-pointer"
         :class="isCurrentRoute ? 'bg-white/30' : 'bg-white/10'">
         <component v-if="p.link.icon" :is="p.link.icon" class="my-auto" />
         {{ p.link.label }}

@@ -15,7 +15,7 @@ const routes = [
     },
     {
         path: "/settings",
-        component: () => import('../views/Settings.vue')
+        component: () => import('../views/Status.vue')
     }
 ]
 

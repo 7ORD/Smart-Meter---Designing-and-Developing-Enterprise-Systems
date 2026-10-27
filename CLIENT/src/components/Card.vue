@@ -5,6 +5,7 @@ import IconChevronDown from '../assets/IconChevronDown.vue';
 
 const p = defineProps<{
     title?: string;
+    sideTitle?: string;
     icon?: Component;
 }>();
 
@@ -43,22 +44,25 @@ function leave(el: Element) {
 </script>
 
 <template>
-    <div class="flex flex-col w-full">
-        <div v-if="p.title"
-            class="flex flex-row gap-3 bg-header font-semibold text-lg text-white p-3 cursor-pointer duration-100"
-            :class="expanded ? 'rounded-t-lg' : 'rounded-lg'" @click="expanded = !expanded">
+    <div class="flex w-full" :class="p.title ? 'flex-col w-full' : p.sideTitle ? 'flex-row' : 'flex-col'">
+        <div v-if="p.title || p.sideTitle"
+            class="flex flex-row gap-3 bg-header font-semibold text-lg text-white p-3  duration-100"
+            :class="title ? expanded ? 'rounded-t-lg cursor-pointer' : 'rounded-lg cursor-pointer' : sideTitle ? 'rounded-l-lg' : 'rounded-lg'"
+            @click="title ? expanded = !expanded : ''">
+
+
             <component v-if="p.icon" :is="p.icon" class="my-auto" />
-            {{ title }}
-            <component :is="expanded ? IconChevronUp : IconChevronDown" class="my-auto ml-auto" />
+            {{ title ? p.title : sideTitle ? p.sideTitle : '' }}
+            <component v-if="title" :is="expanded ? IconChevronUp : IconChevronDown" class="my-auto ml-auto" />
         </div>
 
-        <div class="overflow-hidden">
+        <div class="overflow-hidden flex-1">
             <Transition enter-active-class="transition-[height] duration-300 ease-out"
                 leave-active-class="transition-[height] duration-300 ease-in" @before-enter="beforeEnter" @enter="enter"
                 @after-enter="afterEnter" @before-leave="beforeLeave" @leave="leave">
-                <div v-if="expanded" class="flex flex-col border-header p-3" :class="p.title
+                <div v-if="expanded" class="flex flex-col w-full border-header p-3" :class="p.title
                     ? 'border-x-2 border-b-2 rounded-b-lg'
-                    : 'border-2 rounded-lg'">
+                    : p.sideTitle ? 'border-y-2 border-r-2 rounded-r-lg' : 'border-2 rounded-lg'">
                     <slot />
                 </div>
             </Transition>

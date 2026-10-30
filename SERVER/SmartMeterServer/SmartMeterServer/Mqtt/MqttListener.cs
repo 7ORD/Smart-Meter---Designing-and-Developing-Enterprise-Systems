@@ -14,15 +14,13 @@ namespace SmartMeterServer.Mqtt;
 
 public class MqttListener
 {
-    private readonly string _host;
-    private readonly int _port;
+    private readonly MqttSettings _settings;
     private readonly IMqttClient _client;
 
     private readonly BillService _billService;
-    public MqttListener(string host, int port, BillService billService)
+    public MqttListener(MqttSettings settings, BillService billService)
     {
-        _host = host;
-        _port = port;
+        _settings = settings;
         _client = new MqttClientFactory().CreateMqttClient();
         _billService = billService;
 
@@ -37,13 +35,13 @@ public class MqttListener
     {
 
         var options = new MqttClientOptionsBuilder()
-            .WithTcpServer(_host, _port)
-            .WithClientId("smartmeter-server")
-            .Build();
+     .WithTcpServer(_settings.Host, _settings.Port)
+     .WithClientId(_settings.ClientId)
+     .Build();
 
         // Connect and wait for broker to answer first.
         await _client.ConnectAsync(options);
-        Console.WriteLine($"Connected to broker at {_host}:{_port}");
+        Console.WriteLine($"Connected to broker at {_settings.Host}:{_settings.Port}");
 
         //Asks broker  to send all messages on the topic "meters/+/readings" to this client
         var subscribeOptions = new MqttClientSubscribeOptionsBuilder()
@@ -54,9 +52,9 @@ public class MqttListener
         Console.WriteLine($"Listening for readings on {Topics.AllReadings}");
     }
 
-  
+
     /// Disconnects from the broker cleanly, so it knows this client left on purpose.
- 
+
     public async Task StopAsync()
     {
         if (_client.IsConnected)
@@ -73,7 +71,7 @@ public class MqttListener
     {
         var topic = e.ApplicationMessage.Topic;
 
-       
+
         var json = e.ApplicationMessage.ConvertPayloadToString().TrimStart('\uFEFF');
 
         try

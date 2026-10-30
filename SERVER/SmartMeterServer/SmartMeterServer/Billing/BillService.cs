@@ -5,11 +5,13 @@ using SmartMeterServer.Messages;
 
 namespace SmartMeterServer.Billing;
 
-public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, IReadingRepository readingRepository)
+public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, IReadingRepository readingRepository, BillingSettings billingSettings)
 {
      ConcurrentDictionary<string, ClientMeter> _clientStore = clientStore;
      IReadingRepository _readingRepository = readingRepository;
      ConcurrentBag<Guid> _receivedGuids = [];
+
+     BillingSettings settings = billingSettings;
 
 
     public void HandleReading(MeterReading meterReading)
@@ -38,17 +40,29 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // TEST: Ensure the last reading in the list of readings is the same as the received reading
         _clientStore[meterId].AddReading(meterReading);
         
-        // Calculate Bill
-            // Calculate usage from this reading and previous reading
-        // Send Bill back to meter
-        Console.WriteLine(meterReading);
+        // Calculate usage from this reading and previous reading
+        Console.WriteLine(CalculateBill(_clientStore[meterId]));
 
         // Record GUID as received as last step incase error occurs in processing
         _receivedGuids.Add(meterReading.ReadingId);
+
+        // TODO: Create a bill message and send it to mosquitto
     }
 
     private bool alreadyReceived(Guid readingGuid)
     {
         return _receivedGuids.Contains(readingGuid);
     }
+
+    private decimal CalculateBill(ClientMeter clientMeter)
+    {
+        // TEST: Test the calculation with mock values
+        var usage = clientMeter.GetLatestUsage();
+        // Total Cost = (kWh Used × Unit Rate) + (Daily Standing Charge × Number of Days)
+        // https://www.electricitybillcalculator.com/
+        Console.WriteLine($"({usage} * {settings.UnitRate}) + ({settings.StandingCharge} * {settings.BillingPeriod})");
+        // Calculated in pennies and converted to pounds
+        return ((usage * settings.UnitRate) + (settings.StandingCharge * settings.BillingPeriod)) / 100;
+    }
+
 }

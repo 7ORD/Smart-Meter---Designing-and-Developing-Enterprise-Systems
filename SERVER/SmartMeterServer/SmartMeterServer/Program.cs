@@ -23,9 +23,18 @@ var mqttSettings = config.GetSection("Mqtt").Get<MqttSettings>()
     ?? throw new InvalidOperationException("appsettings.json has no \"Mqtt\" section.");
 
 // Create the clientStore and billService and MockReadingRepository
-ConcurrentDictionary<string, ClientMeter> clientStore = new();
+var clientStore = new ConcurrentDictionary<string, ClientMeter>();
 IReadingRepository mockReadingRepository = new MockReadingRepository();
-var billService = new BillService(clientStore, mockReadingRepository);
+
+// Get pricing values
+var billingSettings = new BillingSettings();
+await billingSettings.InitSettings();
+
+Console.WriteLine(
+    $"Pulled data from API - Unit Price: {billingSettings.UnitRate}, Standing Charge: {billingSettings.StandingCharge} Billing Period: {billingSettings.BillingPeriod}"
+    );
+
+var billService = new BillService(clientStore, mockReadingRepository, billingSettings);
 
 // Connect to the broker running in Docker and start listening for readings.
 var listener = new MqttListener(mqttSettings, billService);

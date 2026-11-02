@@ -1,8 +1,8 @@
 ﻿using MQTTnet;
 using MQTTnet.Protocol;
-using SmartMeterServer.Billing;
 using SmartMeterServer.Messages;
 using System.Text.Json;
+using System.Threading.Channels;
 
 namespace SmartMeterServer.Mqtt;
 
@@ -14,15 +14,14 @@ namespace SmartMeterServer.Mqtt;
 
 public class MqttListener
 {
-    private readonly MqttSettings _settings;
     private readonly IMqttClient _client;
 
-    private readonly BillService _billService;
-    public MqttListener(MqttSettings settings, BillService billService)
+    // Channel to capture readings
+    private readonly ChannelWriter<MeterReading> _readings;
+    public MqttListener(IMqttClient client, ChannelWriter<MeterReading> readings)
     {
-        _settings = settings;
-        _client = new MqttClientFactory().CreateMqttClient();
-        _billService = billService;
+        _client = client;
+        _readings = readings;
 
         // Whenever a message arrives, MQTTnet will call OnMessageReceivedAsync.
         _client.ApplicationMessageReceivedAsync += OnMessageReceivedAsync;
@@ -34,14 +33,6 @@ public class MqttListener
     public async Task StartAsync()
     {
 
-        var options = new MqttClientOptionsBuilder()
-     .WithTcpServer(_settings.Host, _settings.Port)
-     .WithClientId(_settings.ClientId)
-     .Build();
-
-        // Connect and wait for broker to answer first.
-        await _client.ConnectAsync(options);
-        Console.WriteLine($"Connected to broker at {_settings.Host}:{_settings.Port}");
 
         //Asks broker  to send all messages on the topic "meters/+/readings" to this client
         var subscribeOptions = new MqttClientSubscribeOptionsBuilder()
@@ -84,13 +75,17 @@ public class MqttListener
             }
             else
             {
-                // Handle Readings Through the billing service to calculate a bill
-                _billService.HandleReading(reading);
+                // Add the reading to the readings channel
+                _readings.TryWrite(reading);
             }
         }
         catch (JsonException)
         {
             Console.WriteLine($"Message on {topic} is not valid JSON: {json}");
+        }
+        catch (Exception ex ) // Catches non-json related exceptions
+        {
+           Console.WriteLine($"Error listening to broker message: {ex.Message}"); 
         }
 
         return Task.CompletedTask;

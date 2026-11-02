@@ -23,7 +23,7 @@ public class ClientMeter
         latestReading = readingsList.Last();
     }
 
-    public MeterReading GetLatestReading()
+    public MeterReading? GetLatestReading()
     {
         return latestReading;
     }

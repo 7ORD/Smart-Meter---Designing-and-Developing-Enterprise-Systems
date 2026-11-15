@@ -30,6 +30,7 @@ var billService = new BillService(clientStore, mockReadingRepository, billingSet
 var config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
+    .AddUserSecrets<Program>()
     .AddEnvironmentVariables()
     .Build();
 
@@ -42,11 +43,19 @@ var client = new MqttClientFactory().CreateMqttClient();
 var options = new MqttClientOptionsBuilder()
      .WithTcpServer(mqttSettings.Host, mqttSettings.Port)
      .WithClientId(mqttSettings.ClientId)
+     .WithCredentials(mqttSettings.Username, mqttSettings.Password)
      .Build();
 
 // Connect and wait for broker to answer first.
-await client.ConnectAsync(options);
-Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port}");
+// MQTTnet doesn't raise an error when the broker refuses a login,
+// so check the result ourselves and stop with a clear message.
+var connectResult = await client.ConnectAsync(options);
+if (connectResult.ResultCode != MqttClientConnectResultCode.Success)
+{
+    Console.WriteLine($"The broker refused the login for '{mqttSettings.Username}' ({connectResult.ResultCode}). Check the username and password.");
+    return;
+}
+Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port} as {mqttSettings.Username}");
 
 // Setup Listener
 var listener = new MqttListener(client, readings);

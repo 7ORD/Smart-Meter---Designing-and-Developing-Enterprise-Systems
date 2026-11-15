@@ -17,17 +17,26 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
     public BillMessage? HandleReading(MeterReading meterReading)
     {
         string meterId = meterReading.MeterId;
+        // Check if received reading timestamp is older than the last received timestamp
+        // TEST: Readings that are out of order (older timestamp than latest reading) are not added to the reading list
+        if (outOfOrder(meterReading))
+        {
+            Console.WriteLine($"Received out of order timestamp for {meterReading.MeterId}. Ignoring reading.");
+            return null;
+        }
+
         // Check if received reading has already been received, if it has, do nothing
         // TEST: Check two meter readings with the same GUID are not handled twice
+
         if (alreadyReceived(meterReading.ReadingId))
         {
             Console.WriteLine("Duplicate reading received");
             return null;
         }
         // Check if meter already exists in the ClientStore
-        if (!_clientStore.ContainsKey(meterId))
+        if (!clientAlreadyExists(meterId))
         {
-            // If not, add it to store and generate readings - generating them here will mean each first time connection of a client will generate readings
+            // If not, add it to store and generate readings - generating them here will mean each first time sending of a client will generate readings
             // meter ids should probably be hard coded in the client code
             Console.WriteLine($"New meter recorded: {meterId}");
 
@@ -47,12 +56,29 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // Create a bill message to be published to mosquitto
         var bill = CalculateBill(_clientStore[meterId]);
         // Console.WriteLine($"MeterID: {meterId} Bill: {CalculateBill(_clientStore[meterId])}");
-        var billMessage = new BillMessage(Guid.NewGuid(), meterId, DateTimeOffset.Now,  bill);
+        var billMessage = new BillMessage(Guid.NewGuid(), meterId, DateTimeOffset.Now, bill);
    
         // Record GUID as received as last step incase error occurs in processing
         _receivedGuids.Add(meterReading.ReadingId);
 
         return billMessage;
+    }
+
+    private bool clientAlreadyExists(string meterId)
+    {
+        return _clientStore.ContainsKey(meterId);
+    }
+
+    private bool outOfOrder(MeterReading meterReading)
+    {
+        // If it's the first time a client is sending a reading, it can't be out of order
+        if (!clientAlreadyExists(meterReading.MeterId))
+        {
+            return false;
+        }
+
+        var latestClientReading = _clientStore[meterReading.MeterId].GetLatestReading();
+        return meterReading.Timestamp < latestClientReading?.Timestamp;
     }
 
     private bool alreadyReceived(Guid readingGuid)

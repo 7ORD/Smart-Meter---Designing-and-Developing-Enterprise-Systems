@@ -35,16 +35,7 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // Check if meter already exists in the ClientStore
         if (!clientAlreadyExists(meterId))
         {
-            // If not, add it to store and generate readings - generating them here will mean each first time sending of a client will generate readings
-            // meter ids should probably be hard coded in the client code
-            Console.WriteLine($"New meter recorded: {meterId}");
-
-            // Create Client with initial mock readings
-            // TODO: Confirm the best way to handle mock readings. At the moment they are generated in response to a client sending a reading
-            // TODO: Which in testing has shown to cause negative bill amounts
-            ClientMeter newClient  = new(meterId, _readingRepository.GetAllById(meterId));
-            Console.WriteLine(newClient.GetLatestReading());
-            _clientStore[meterId] = newClient;
+            // TODO: What do we do if we received a reading without a registration?
         }
 
         // Check whether the received reading is not smaller than the previous 

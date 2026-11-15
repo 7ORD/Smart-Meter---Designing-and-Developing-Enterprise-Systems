@@ -18,10 +18,12 @@ public class MqttListener
 
     // Channel to capture readings
     private readonly ChannelWriter<MeterReading> _readings;
-    public MqttListener(IMqttClient client, ChannelWriter<MeterReading> readings)
+    private readonly ChannelWriter<RegisterMessage> _registrations;
+    public MqttListener(IMqttClient client, ChannelWriter<MeterReading> readings, ChannelWriter<RegisterMessage> registrations)
     {
         _client = client;
         _readings = readings;
+        _registrations = registrations;
 
         // Whenever a message arrives, MQTTnet will call OnMessageReceivedAsync.
         _client.ApplicationMessageReceivedAsync += OnMessageReceivedAsync;
@@ -35,7 +37,9 @@ public class MqttListener
 
 
         //Asks broker  to send all messages on the topic "meters/+/readings" to this client
+        // Asks broker to send register messages on the topic "meters/+/register" to this client
         var subscribeOptions = new MqttClientSubscribeOptionsBuilder()
+            .WithTopicFilter(Topics.AllRegistrations, MqttQualityOfServiceLevel.AtLeastOnce)
             .WithTopicFilter(Topics.AllReadings, MqttQualityOfServiceLevel.AtLeastOnce)
             .Build();
 
@@ -61,22 +65,43 @@ public class MqttListener
     private Task OnMessageReceivedAsync(MqttApplicationMessageReceivedEventArgs e)
     {
         var topic = e.ApplicationMessage.Topic;
-
-
         var json = e.ApplicationMessage.ConvertPayloadToString().TrimStart('\uFEFF');
+        // Add checks to make sure it's correct format
+        var topicParts = topic.Split("/");
+        var messageType = topicParts[2];
 
         try
         {
-            var reading = MessageJson.Deserialize<MeterReading>(json);
+            switch (messageType)
+            {
+                case "register":
+                    var registration = MessageJson.Deserialize<RegisterMessage>(json);
+                    ;
 
-            if (reading is null)
-            {
-                Console.WriteLine($"Empty message on {topic}");
-            }
-            else
-            {
-                // Add the reading to the readings channel
-                _readings.TryWrite(reading);
+                    if (registration is null)
+                    {
+                        Console.WriteLine($"Empty message on {topic}");
+                    }
+                    else
+                    {
+                        // Add the reading to the readings channel
+                        _registrations.TryWrite(registration);
+                    }
+                    break;
+
+                case "readings":
+                    var reading = MessageJson.Deserialize<MeterReading>(json);
+
+                    if (reading is null)
+                    {
+                        Console.WriteLine($"Empty message on {topic}");
+                    }
+                    else
+                    {
+                        // Add the reading to the readings channel
+                        _readings.TryWrite(reading);
+                    }
+                    break;
             }
         }
         catch (JsonException)

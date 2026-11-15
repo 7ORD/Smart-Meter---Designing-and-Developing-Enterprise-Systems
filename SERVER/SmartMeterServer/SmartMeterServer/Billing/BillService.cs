@@ -27,7 +27,6 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
 
         // Check if received reading has already been received, if it has, do nothing
         // TEST: Check two meter readings with the same GUID are not handled twice
-
         if (alreadyReceived(meterReading.ReadingId))
         {
             Console.WriteLine("Duplicate reading received");
@@ -46,6 +45,13 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
             ClientMeter newClient  = new(meterId, _readingRepository.GetAllById(meterId));
             Console.WriteLine(newClient.GetLatestReading());
             _clientStore[meterId] = newClient;
+        }
+
+        // Check whether the received reading is not smaller than the previous 
+        if (meterReading.Kwh < _clientStore[meterId].GetLatestReading()?.Kwh)
+        {
+            Console.WriteLine($"Received reading that is lower than previous. Ignoring reading.");
+            return null;
         }
 
         // Add Reading to the ClientMeter in the ClientStore

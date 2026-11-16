@@ -6,6 +6,8 @@ using SmartMeterServer.Data;
 using Microsoft.Extensions.Configuration;
 using System.Threading.Channels;
 using SmartMeterServer.Messages;
+using SmartMeterServer.Registration;
+using MQTTnet.Protocol;
 
 Console.WriteLine("Smart Meter Server is running...");
 
@@ -23,6 +25,10 @@ Console.WriteLine(
 // Create the clientStore, billService, MockReadingRepository and readings channel
 var clientStore = new ConcurrentDictionary<string, ClientMeter>();
 IReadingRepository mockReadingRepository = new MockReadingRepository();
+
+var registrations = Channel.CreateUnbounded<RegisterMessage>();
+var registrationService = new RegistrationService(clientStore, mockReadingRepository);
+
 var readings = Channel.CreateUnbounded<MeterReading>(); // Channel docs: https://learn.microsoft.com/en-us/dotnet/core/extensions/channels#consumer-apis
 var billService = new BillService(clientStore, mockReadingRepository, billingSettings);
 
@@ -49,7 +55,7 @@ await client.ConnectAsync(options);
 Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port}");
 
 // Setup Listener
-var listener = new MqttListener(client, readings);
+var listener = new MqttListener(client, readings, registrations);
 await listener.StartAsync();
 
 // Setup Publisher
@@ -68,6 +74,44 @@ Console.CancelKeyPress += (sender, e) =>
 // Then publish the bills to mosquitto
 try
 {
+    // Loop that handles the logic for registrations in the registration channel
+    // It is a Task, so that it runs alongside the readings channel
+    var registrationTask = Task.Run(async () => {
+        await foreach (var registration in registrations.Reader.ReadAllAsync(stop.Token))
+    {
+        try
+        {
+            var historyMessage = registrationService.HandleRegistration(registration); 
+            if (historyMessage is null) // Incase there was an issue with handling the readings or a duplicate reading has been processed
+            {
+                continue;
+            }
+            var historyMessageJson = MessageJson.Serialize<HistoryMessage>(historyMessage);
+
+            // Publish bill messages to the 'meters/{meterId}/bill topic
+            // Use the ApplicationMessageBuilder so the message can have the RetainFlag
+            // docs: https://github.com/dotnet/MQTTnet/wiki/Client#publishing-messages
+            var message = new MqttApplicationMessageBuilder()
+            .WithTopic(Topics.History(historyMessage.MeterId))
+            .WithPayload(historyMessageJson)
+            .WithQualityOfServiceLevel(MqttQualityOfServiceLevel.AtLeastOnce)
+            .WithRetainFlag()
+            .Build();
+
+            await publisher.PublishAsync(message);
+        }
+        // TODO: More detailed exception handling and errors
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error handling reading: {ex.Message}");
+        }
+    }
+    });
+
+
+    // Loop that handles the logic for readings in the reading channel
+    // It is a Task, so that it runs alongside the registrations channel
+    var readingsTask = Task.Run(async () => {
     await foreach (var reading in readings.Reader.ReadAllAsync(stop.Token))
     {
         try
@@ -79,8 +123,8 @@ try
             }
             var billMessageJson = MessageJson.Serialize<BillMessage>(billMessage);
 
-            // Publish bill messages to the 'bills/{meterId} topic
-            await publisher.PublishAsync($"bills/{billMessage.MeterId}", billMessageJson);
+            // Publish bill messages to the 'meters/{meterId}/bill topic
+            await publisher.PublishAsync(Topics.Bill(billMessage.MeterId), billMessageJson);
         }
         // TODO: More detailed exception handling and errors
         catch (Exception ex)
@@ -88,6 +132,9 @@ try
             Console.WriteLine($"Error handling reading: {ex.Message}");
         }
     }
+    });
+
+    await Task.WhenAll(registrationTask, readingsTask);
 }
 
 catch (OperationCanceledException)

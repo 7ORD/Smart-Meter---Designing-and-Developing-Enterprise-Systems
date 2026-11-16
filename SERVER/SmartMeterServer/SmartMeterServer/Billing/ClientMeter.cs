@@ -7,7 +7,7 @@ namespace SmartMeterServer.Billing;
 public class ClientMeter
 {
     private string clientId; //readonly?
-    readonly List<MeterReading> readingsList = [];
+    public readonly List<MeterReading> readingsList = [];
     MeterReading? latestReading;
 
     public ClientMeter(string clientId)

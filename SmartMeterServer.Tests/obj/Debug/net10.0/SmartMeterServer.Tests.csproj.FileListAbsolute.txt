@@ -175,3 +175,5 @@ Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enter
 Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enterprise-Systems-1\SmartMeterServer.Tests\obj\Debug\net10.0\SmartMeterServer.Tests.pdb
 Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enterprise-Systems-1\SmartMeterServer.Tests\obj\Debug\net10.0\SmartMeterServer.Tests.genruntimeconfig.cache
 Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enterprise-Systems-1\SmartMeterServer.Tests\obj\Debug\net10.0\ref\SmartMeterServer.Tests.dll
+Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enterprise-Systems-1\SmartMeterServer.Tests\bin\Debug\net10.0\SmartMeterServer.runtimeconfig.dev.json
+Z:\University Work\Git Clone Folder\Smart-Meter---Designing-and-Developing-Enterprise-Systems-1\SmartMeterServer.Tests\bin\Debug\net10.0\SmartMeterServer.Tests.runtimeconfig.dev.json

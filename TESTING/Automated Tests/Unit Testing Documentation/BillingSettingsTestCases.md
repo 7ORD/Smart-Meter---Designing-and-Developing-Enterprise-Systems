@@ -1,6 +1,6 @@
 # Billing Settings Test Cases
 
-## Test Name: Unit Rate is succesfully returned
+## Test Name: TESTBillSet0001_Unit_Rate_Successfully_Retrieved
 
 ### Class Name: Billing Settings
 
@@ -18,13 +18,13 @@ When getting the required settings for the Bill Calculation, the Unit Rate needs
 
 ### Expected Results: 
 
-- The Unit Rate is NOT NULL.
+- The Unit Rate is NOT equal to 0.
 
  
 
 ------------------------------------------------------------
 
-## Test Name: Standing Charge is succesfully returned
+## Test Name: TESTBillSet0002_Standing_Charge_Successfully_Retrieved
 
 ### Class Name: Billing Settings
 
@@ -42,7 +42,7 @@ When getting the required settings for the Bill Calculation, the Standing Charge
 
 ### Expected Results: 
 
-- The Standing Charge is NOT NULL.
+- The Unit Rate is NOT equal to 0.
 
  
 

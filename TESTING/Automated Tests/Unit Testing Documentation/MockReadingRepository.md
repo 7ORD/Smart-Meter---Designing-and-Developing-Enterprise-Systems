@@ -1,6 +1,6 @@
 # Mock Reading Repository Test Cases
 
-## Test Name: When GetAll() is called, ensure 20 readings are generated.
+## Test Name: TESTMRea0001_20_Mock_Readings_Are_Returned
 
 ### Class Name: Mock Reading Repository - GetAll()
 
@@ -24,7 +24,7 @@ When the GetAll method is called, it should create 20 randomly generated mock re
 
 ------------------------------------------------------------
 
-## Test Name: When GetAllById() is called, ensure 20 readings are generated, relating to a single meter.
+## Test Name: TESTMRea0002_20_Mock_Readings_Related_To_A_Specific_Meter_Are_Returned
 
 ### Class Name: Mock Reading Repository - GetAllById()
 

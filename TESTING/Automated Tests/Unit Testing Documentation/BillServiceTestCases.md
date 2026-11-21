@@ -1,6 +1,6 @@
 # Bill Service Test Cases
 
-## Test Name: Same Reading cannot be processed twice
+## Test Name: TESTBillSer0001_Readings_With_Matching_GUID_Cannot_Be_Processed_Twice
 
 ### Class Name: Bill Service
 
@@ -17,6 +17,20 @@ When a new reading comes in, if that reading has already been accounted for, the
 ### Test Data: 
 
 - Enter same MeterReading twice (with the same GUID)
+
+#### Reading 1:
+
+- ReadingId: 00000000-0000-4000-8000-000000000001
+- MeterId: testClient1
+- Timestamp: 18/11/2026 00:00:00
+- KwH: 10600
+
+#### Reading 2:
+
+- ReadingId: 00000000-0000-4000-8000-000000000001
+- MeterId: testClient1
+- Timestamp: 19/11/2026 00:00:00
+- KwH: 10700
 
 ### Expected Results: 
 
@@ -52,7 +66,7 @@ If a duplicate reading is recieved (two records with the same GUID), both readin
 
 ------------------------------------------------------------
 
-## Test Name: Reading's with timestamps older than the latest readings are not processed.
+## Test Name: TESTBillSer0002_Readings_With_Timestamps_Older_Than_Latest_Reading_Cannot_Be_Processed
 
 ### Method Name: outOfOrder
 
@@ -72,13 +86,28 @@ If a reading is recieved that is older than the most recent timestamp, then it s
 
 ### Expected Results: 
 
-- The class returns null, AND the console message is output "Received out of order timestamp for {meterReading.MeterId}. Ignoring reading."
+- The class returns null.
+
+#### Reading 1:
+
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: 19/12/2026 00:00:00
+- KwH: 10600
+
+#### Reading 2:
+
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: [05/03/2024, 18/03/2024, 05/11/2024, 18/11/2024, 05/03/2026, 18/03/2026, 05/11/2026, 18/11/2026] 00:00:00
+- KwH: 10700
+
 
  
 
 ------------------------------------------------------------
 
-## Test Name: Reading's with a lower kWH value to the last reading should not be processed.
+## Test Name: TESTBillSer0003_Readings_With_Lower_KwH_Reading_Than_Latest_Reading_Cannot_Be_Processed
 
 ### Class Name: HandleReading
 
@@ -98,14 +127,27 @@ If a reading is recieved that has a smaller kWH reading than the last reading, t
 
 ### Expected Results: 
 
-- The class returns null, AND the console message is output "Received reading that is lower than previous. Ignoring reading."
+- The class returns null.
+
+#### Reading 1:
+
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: 18/11/2026 00:00:00
+- KwH: 10800
+
+#### Reading 2:
+
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: 19/11/2026 00:00:00
+- KwH: [10700, 10000.05, 1]
 
  
 
 ------------------------------------------------------------
 
-## Test Name: For valid readings, the most recent record in Client Store should be the most recent reading.
-
+## Test Name: TESTBillSer0004_Valid_Readings_Are_Processed_And_Bill_Message_Is_Returned
 ### Method Name: outOfOrder
 
 ### Test Description: 
@@ -162,8 +204,21 @@ When a valid reading is taken, a bill message is returned, with information abou
 
 - An accurate bill message is returned. 
 
- 
+#### Reading 1:
 
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: 18/11/2026 00:00:00
+- KwH: 10800
+
+#### Reading 2:
+
+- ReadingId: GUID
+- MeterId: testClient1
+- Timestamp: [19/11/2026, 23/11/2026] 00:00:00
+- KwH: [10900, 11591.82, 20000]
+
+ 
 ------------------------------------------------------------
 
 ## Test Name: For valid readings, the bill should be calculated. 

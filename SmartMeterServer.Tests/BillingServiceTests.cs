@@ -314,4 +314,120 @@ public class BillingServicesTests{
 
     }
 
+    [Test]
+    [Description("When a valid reading is taken, a bill message is returned, with information about the billing/billing amount, for two seperate clients.")]
+    public void TESTBillSer0005_Valid_Readings_Are_Processed_For_Two_Clients_And_Bill_Message_Is_Returned([Values(10900, 11591.82)] decimal testReading2KwHCl1, [Values(19, 23)] int testReading2DayCl1, [Values(10950, 13591.95)] decimal testReading2KwHCl2, [Values(19, 27)] int testReading2DayCl2)
+
+    {
+        // Arrange
+        
+        // Creates new DateTime Timestamps for the test readings
+
+        var testDateTime1Cl1 = new DateTimeOffset(2026, 11, 18, 00, 00, 00, TimeSpan.FromHours(0));
+        var testDateTime2Cl1 = new DateTimeOffset(2026, 11, testReading2DayCl1, 00, 00, 00, TimeSpan.FromHours(0));
+
+        var testDateTime1Cl2 = new DateTimeOffset(2026, 11, 18, 00, 00, 00, TimeSpan.FromHours(0));
+        var testDateTime2Cl2 = new DateTimeOffset(2026, 11, testReading2DayCl2, 00, 00, 00, TimeSpan.FromHours(0));
+
+        // Creates a list of test readings for Client1
+        List<MeterReading> testReadingsListCl1 = new List<MeterReading>();
+
+        // Creates a list of test readings for Client 2
+        List<MeterReading> testReadingsListCl2 = new List<MeterReading>();
+
+
+        // Creates Test Reading and adds it to the readings list for client 1.
+
+        var testReading1Cl1 = new MeterReading{
+                    ReadingId = Guid.NewGuid(),
+                    MeterId = "testClient1",
+                    Timestamp = testDateTime1Cl1,
+                    Kwh = 10800m
+                };
+        testReadingsListCl1.Add(testReading1Cl1);
+
+        // Creates Test Reading ready to be added as a newly received reading.
+        var testReading2Cl1 = new MeterReading{
+                    ReadingId = Guid.NewGuid(),
+                    MeterId = "testClient1",
+                    Timestamp = testDateTime2Cl1,
+                    Kwh = testReading2KwHCl1
+                };
+
+        // Creates Test Reading and adds it to the readings list for client 2.
+
+        var testReading1Cl2 = new MeterReading{
+                    ReadingId = Guid.NewGuid(),
+                    MeterId = "testClient2",
+                    Timestamp = testDateTime1Cl2,
+                    Kwh = 10800m
+                };
+        testReadingsListCl2.Add(testReading1Cl2);
+
+        // Creates Test Reading ready to be added as a newly received reading.
+        var testReading2Cl2 = new MeterReading{
+                    ReadingId = Guid.NewGuid(),
+                    MeterId = "testClient2",
+                    Timestamp = testDateTime2Cl2,
+                    Kwh = testReading2KwHCl2
+                };
+        
+
+        // Creates a test client, along with it's readings assigned to it.
+
+        var testClient1 = new ClientMeter("testClient1", testReadingsListCl1);
+
+        // Creates another test client, along with it's readings assigned to it.
+
+        var testClient2 = new ClientMeter("testClient2", testReadingsListCl2);
+
+
+        // Create the clientStore, billService and MockReadingRepository
+        var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
+        IReadingRepository testMockReadingRepository = new MockReadingRepository();
+
+
+        // Adds the created client to the dictionary testClientStore
+        testClientStore.TryAdd("testClient1", testClient1);
+        testClientStore.TryAdd("testClient2", testClient2);
+
+
+        // Creates the pricing values (data mocked)
+        var testBillingSettings = new BillingSettings();
+        
+        testBillingSettings.UnitRate = 25m;
+        testBillingSettings.StandingCharge = 50m;
+
+
+        // Creates the Bill Service Object
+        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+
+        // Act
+
+        var billingMessage1Cl1 = testBillService.HandleReading(testReading1Cl1);
+
+
+        var billingMessage1Cl2 = testBillService.HandleReading(testReading1Cl2);
+
+
+        testReadingsListCl1.Add(testReading2Cl1);
+
+        var billingMessage2Cl1 = testBillService.HandleReading(testReading2Cl1);
+
+        testReadingsListCl2.Add(testReading2Cl2);
+
+        var billingMessage2Cl2 = testBillService.HandleReading(testReading2Cl2);
+
+        // Assert - This checks that both readings return a billing message.
+        
+        Console.WriteLine("Client 1 Billing Message 1: " + billingMessage1Cl1);
+        Console.WriteLine("Client 1 Billing Message 2: " + billingMessage2Cl1);
+
+        Console.WriteLine("Client 2 Billing Message 1: " + billingMessage1Cl2);
+        Console.WriteLine("Client 2 Billing Message 2: " + billingMessage2Cl2);
+
+        Assert.That(billingMessage1Cl1 != null && billingMessage2Cl1 != null  && billingMessage1Cl2 != null && billingMessage2Cl2 != null);
+
+    }
+
 }

@@ -8,8 +8,17 @@ using System.Threading.Channels;
 using SmartMeterServer.Messages;
 using SmartMeterServer.Registration;
 using MQTTnet.Protocol;
+using SmartMeterServer.Alerts;
+using MQTTnet.Diagnostics.Logger;
 
 Console.WriteLine("Smart Meter Server is running...");
+
+// Get configuration and build settings for MQTT
+var config = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json", optional: false)
+    .AddEnvironmentVariables()
+    .Build();
 
 // Get the version of the MQTTnet library
 var mqttVersion = typeof(MqttClientFactory).Assembly.GetName().Version;
@@ -22,7 +31,7 @@ Console.WriteLine(
     $"Pulled data from API - Unit Price: {billingSettings.UnitRate}, Standing Charge: {billingSettings.StandingCharge} Billing Period: {billingSettings.BillingPeriod}"
     );
 
-// Create the clientStore, billService, MockReadingRepository and readings channel
+// Create the clientStore, billService, MockReadingRepository and various channels
 var clientStore = new ConcurrentDictionary<string, ClientMeter>();
 IReadingRepository mockReadingRepository = new MockReadingRepository();
 
@@ -32,12 +41,6 @@ var registrationService = new RegistrationService(clientStore, mockReadingReposi
 var readings = Channel.CreateUnbounded<MeterReading>(); // Channel docs: https://learn.microsoft.com/en-us/dotnet/core/extensions/channels#consumer-apis
 var billService = new BillService(clientStore, mockReadingRepository, billingSettings);
 
-// Get configuration and build settings for MQTT
-var config = new ConfigurationBuilder()
-    .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json", optional: false)
-    .AddEnvironmentVariables()
-    .Build();
 
 var mqttSettings = config.GetSection("Mqtt").Get<MqttSettings>()
     ?? throw new InvalidOperationException("appsettings.json has no \"Mqtt\" section.");
@@ -50,9 +53,19 @@ var options = new MqttClientOptionsBuilder()
      .WithClientId(mqttSettings.ClientId)
      .Build();
 
-// Connect and wait for broker to answer first.
-await client.ConnectAsync(options);
-Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port}");
+// Check for any exceptions when trying to use the client for the listener/publisher
+try
+{
+    // Connect and wait for broker to answer first.
+    await client.ConnectAsync(options);
+    Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port}");
+}
+catch (Exception ex) when (ex is MQTTnet.Exceptions.MqttCommunicationException or MQTTnet.Exceptions.MqttClientNotConnectedException)
+{
+    Console.WriteLine("Failed to connect to the broker. Ensure broker is running.");
+    Console.WriteLine("Exiting.");
+    Environment.Exit(1);
+}
 
 // Setup Listener
 var listener = new MqttListener(client, readings, registrations);
@@ -60,6 +73,11 @@ await listener.StartAsync();
 
 // Setup Publisher
 var publisher = new MqttPublisher(client);
+
+// Setup Alerts Service
+int alertGenerationInterval = config.GetValue<int>("Alerts:AlertGenerationInterval");
+var interval = TimeSpan.FromSeconds(alertGenerationInterval);
+var alertService = new AlertService(clientStore, interval, publisher);
 
 // Keep running until Ctrl+C is pressed.
 Console.WriteLine("Press Ctrl+C to stop.");
@@ -103,7 +121,7 @@ try
         // TODO: More detailed exception handling and errors
         catch (Exception ex)
         {
-            Console.WriteLine($"Error handling reading: {ex.Message}");
+            Console.WriteLine($"Error handling registration: {ex.Message}");
         }
     }
     });
@@ -133,6 +151,10 @@ try
         }
     }
     });
+
+    // Simulate alerts
+    var alertTask = alertService.StartAsync(stop.Token);
+    await alertTask;
 
     await Task.WhenAll(registrationTask, readingsTask);
 }

@@ -22,4 +22,6 @@ public static class Topics {
     // Should only ever have 1 message in topic
     public static string History(string MeterId) => $"meters/{MeterId}/history";
 
+    // Topic for publishing alerts
+    public static string Alerts(string MeterId) => $"meters/{MeterId}/alerts";
 }

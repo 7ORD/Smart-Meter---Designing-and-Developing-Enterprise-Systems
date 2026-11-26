@@ -32,8 +32,6 @@ public class AlertService(ConcurrentDictionary<string, ClientMeter> clientStore,
         }
     }
 
-
-
     // Publish an alert to the topic
     public async Task PublishAlert(MqttPublisher publisher, AlertMessage alert)
     {

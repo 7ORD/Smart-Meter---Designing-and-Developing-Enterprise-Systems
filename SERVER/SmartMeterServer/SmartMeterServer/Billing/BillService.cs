@@ -5,14 +5,12 @@ using SmartMeterServer.Messages;
 
 namespace SmartMeterServer.Billing;
 
-public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, IReadingRepository readingRepository, BillingSettings billingSettings)
+public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, BillingSettings billingSettings)
 {
      ConcurrentDictionary<string, ClientMeter> _clientStore = clientStore;
-     IReadingRepository _readingRepository = readingRepository;
+     ConcurrentDictionary<string, byte> _unregisteredClients = new();
      ConcurrentBag<Guid> _receivedGuids = [];
-
      BillingSettings settings = billingSettings;
-
 
     public BillMessage? HandleReading(MeterReading meterReading)
     {
@@ -21,7 +19,7 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // TEST: Readings that are out of order (older timestamp than latest reading) are not added to the reading list
         if (outOfOrder(meterReading))
         {
-            Console.WriteLine($"Received out of order timestamp for {meterReading.MeterId}. Ignoring reading.");
+            Console.WriteLine($"[WARNING] Received out of order timestamp for {meterReading.MeterId}. Ignoring reading.");
             return null;
         }
 
@@ -29,19 +27,29 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // TEST: Check two meter readings with the same GUID are not handled twice
         if (alreadyReceived(meterReading.ReadingId))
         {
-            Console.WriteLine("Duplicate reading received");
+            Console.WriteLine("[WARNING] Duplicate reading received");
             return null;
         }
-        // Check if meter already exists in the ClientStore
+        // Check if meter has not been registered and isn't present in the clientStore
         if (!clientAlreadyExists(meterId))
         {
-            // TODO: What do we do if we received a reading without a registration?
+            // Log a message when an unregistered client tries to send a reading, and ignore the readings that it sends
+            // A production ready solution could request registration from the unregistered client
+            if (_unregisteredClients.TryAdd(meterId, 0))
+            {
+                Console.WriteLine($"[WARNING] Received reading from unregistered client {meterId}. Ignoring readings until it registers ");
+            }
+                return null;
+        } else
+        {
+            // Try and remove it from the list of unregistered clients if it is in the store and was previously added to the list
+            _unregisteredClients.TryRemove(meterId, out _);
         }
 
         // Check whether the received reading is not smaller than the previous 
         if (meterReading.Kwh < _clientStore[meterId].GetLatestReading()?.Kwh)
         {
-            Console.WriteLine($"Received reading that is lower than previous. Ignoring reading.");
+            Console.WriteLine($"[WARNING] Received reading that is lower than previous. Ignoring reading.");
             return null;
         }
 
@@ -55,7 +63,7 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
         // Console.WriteLine($"MeterID: {meterId} Bill: {CalculateBill(_clientStore[meterId])}");
         var billMessage = new BillMessage(Guid.NewGuid(), meterId, DateTimeOffset.Now, bill);
    
-        // Record GUID as received as last step incase error occurs in processing
+        // Record GUID as received as the last step incase error occurs in processing
         _receivedGuids.Add(meterReading.ReadingId);
 
         return billMessage;
@@ -68,7 +76,7 @@ public class BillService(ConcurrentDictionary<string, ClientMeter> clientStore, 
 
     private bool outOfOrder(MeterReading meterReading)
     {
-        // If it's the first time a client is sending a reading, it can't be out of order
+        // If it's the first time a client is sending a reading, it can't be out of order and there is nothing to compare it to, so return false
         if (!clientAlreadyExists(meterReading.MeterId))
         {
             return false;

@@ -33,7 +33,6 @@ public class ClientMeter
         var previous = readingsList[^2];
         var latest = readingsList[^1];
         return (previous, latest);
-        // AL NOTE - Need to consider error handling (if there's no previous readings etc)
     }
     
     public decimal GetLatestUsage()
@@ -41,8 +40,6 @@ public class ClientMeter
         var readings = GetLatestTwoReadings();
         return readings.latest.Kwh - readings.previous.Kwh;
     }
-
-    // Assumes reading is a running total - QUESTION: are readings going to be sent as running totals or as the difference between latest two readings?
     public void AddReading(MeterReading reading)
     {
         latestReading = reading;
@@ -52,10 +49,5 @@ public class ClientMeter
     public string GetClientId()
     {
         return clientId;
-    }
-
-    public void SetClientId(string clientId)
-    {
-        this.clientId = clientId;
     }
 }

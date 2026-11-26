@@ -11,21 +11,16 @@ public class RegistrationService(ConcurrentDictionary<string, ClientMeter> clien
      ConcurrentDictionary<string, ClientMeter> _clientStore = clientStore;
      IReadingRepository _readingRepository = readingRepository;
 
-      public HistoryMessage? HandleRegistration(RegisterMessage registration)
+      public HistoryMessage HandleRegistration(RegisterMessage registration)
     {
         string meterId = registration.MeterId;
 
+        // If it's the first time a client is registering, store it and generate the mock readings
         if (!clientAlreadyExists(meterId))
         {
-            // What do we do if we received a reading without a registration?
-    
-            // If not, add it to store and generate readings - generating them here will mean each first time sending of a client will generate readings
-            // meter ids should probably be hard coded in the client code
-            Console.WriteLine($"New meter recorded: {meterId}");
+            Console.WriteLine($"[INFO] New meter recorded: {meterId}");
 
             // Create Client with initial mock readings
-            // TODO: Confirm the best way to handle mock readings. At the moment they are generated in response to a client sending a reading
-            // TODO: Which in testing has shown to cause negative bill amounts
             ClientMeter newClient  = new(meterId, _readingRepository.GetAllById(meterId));
             Console.WriteLine(newClient.GetLatestReading());
             _clientStore[meterId] = newClient;

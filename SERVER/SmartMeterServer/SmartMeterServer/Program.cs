@@ -99,8 +99,7 @@ Console.CancelKeyPress += (sender, e) =>
     stop.Cancel();     // ...let it finish below instead
 };
 
-// Loop over the Readings channel and process any readings into bills
-// Then publish the bills to mosquitto
+
 try
 {
     // Run the RegistrationProcessor to process incoming registrations

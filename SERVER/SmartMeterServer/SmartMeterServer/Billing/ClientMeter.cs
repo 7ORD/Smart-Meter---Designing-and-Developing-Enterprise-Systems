@@ -1,6 +1,3 @@
-// AL: This can possibly be removed if meters are stored as their IDs from the readings?
-// AL: This might be overcomplicating - A dictionary with key:MeterId value:List<Readings> might be enough?
-
 using SmartMeterServer.Messages;
 
 namespace SmartMeterServer.Billing;

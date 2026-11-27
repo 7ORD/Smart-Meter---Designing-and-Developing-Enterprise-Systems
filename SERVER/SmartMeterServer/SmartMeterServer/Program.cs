@@ -6,25 +6,13 @@ using SmartMeterServer.Data;
 using Microsoft.Extensions.Configuration;
 using System.Threading.Channels;
 using SmartMeterServer.Messages;
+using SmartMeterServer.Registration;
+using MQTTnet.Protocol;
+using SmartMeterServer.Alerts;
+using MQTTnet.Diagnostics.Logger;
+using SmartMeterServer.Processors;
 
-Console.WriteLine("Smart Meter Server is running...");
-
-// Get the version of the MQTTnet library
-var mqttVersion = typeof(MqttClientFactory).Assembly.GetName().Version;
-Console.WriteLine($"MQTTnet Version: {mqttVersion}");
-
-// Get pricing values
-var billingSettings = new BillingSettings();
-await billingSettings.InitSettings(); // Grab values for the bill calculation formula
-Console.WriteLine(
-    $"Pulled data from API - Unit Price: {billingSettings.UnitRate}, Standing Charge: {billingSettings.StandingCharge} Billing Period: {billingSettings.BillingPeriod}"
-    );
-
-// Create the clientStore, billService, MockReadingRepository and readings channel
-var clientStore = new ConcurrentDictionary<string, ClientMeter>();
-IReadingRepository mockReadingRepository = new MockReadingRepository();
-var readings = Channel.CreateUnbounded<MeterReading>(); // Channel docs: https://learn.microsoft.com/en-us/dotnet/core/extensions/channels#consumer-apis
-var billService = new BillService(clientStore, mockReadingRepository, billingSettings);
+Console.WriteLine("[INFO] Smart Meter Server is running...");
 
 // Get configuration and build settings for MQTT
 var config = new ConfigurationBuilder()
@@ -34,8 +22,30 @@ var config = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
+// Get the version of the MQTTnet library
+var mqttVersion = typeof(MqttClientFactory).Assembly.GetName().Version;
+Console.WriteLine($"[INFO] MQTTnet Version: {mqttVersion}");
+
+// Get pricing values
+var billingSettings = new BillingSettings();
+await billingSettings.InitSettings(); // Grab values for the bill calculation formula
+Console.WriteLine(
+    $"[INFO] Pulled data from API - Unit Price: {billingSettings.UnitRate}, Standing Charge: {billingSettings.StandingCharge} Billing Period: {billingSettings.BillingPeriod}"
+    );
+
+// Create the clientStore, billService, MockReadingRepository and various channels
+var clientStore = new ConcurrentDictionary<string, ClientMeter>();
+IReadingRepository mockReadingRepository = new MockReadingRepository();
+
+var registrations = Channel.CreateUnbounded<RegisterMessage>();
+var registrationService = new RegistrationService(clientStore, mockReadingRepository);
+
+var readings = Channel.CreateUnbounded<MeterReading>(); // Channel docs: https://learn.microsoft.com/en-us/dotnet/core/extensions/channels#consumer-apis
+var billService = new BillService(clientStore, billingSettings);
+
+
 var mqttSettings = config.GetSection("Mqtt").Get<MqttSettings>()
-    ?? throw new InvalidOperationException("appsettings.json has no \"Mqtt\" section.");
+    ?? throw new InvalidOperationException("[ERROR] appsettings.json has no \"Mqtt\" section.");
 
 // Connect to the broker running in Docker and start listening for readings.
 // Create the mqttClient that will be used for both Listener and Publisher
@@ -46,23 +56,39 @@ var options = new MqttClientOptionsBuilder()
      .WithCredentials(mqttSettings.Username, mqttSettings.Password)
      .Build();
 
-// Connect and wait for broker to answer first.
-// MQTTnet doesn't raise an error when the broker refuses a login,
-// so check the result ourselves and stop with a clear message.
-var connectResult = await client.ConnectAsync(options);
-if (connectResult.ResultCode != MqttClientConnectResultCode.Success)
+// Check for any exceptions when trying to use the client for the listener/publisher
+try
 {
-    Console.WriteLine($"The broker refused the login for '{mqttSettings.Username}' ({connectResult.ResultCode}). Check the username and password.");
-    return;
+    // Connect and wait for broker to answer first.
+    // MQTTnet doesn't raise an error when the broker refuses a login,
+    // so check the result ourselves and stop with a clear message.
+    var connectResult = await client.ConnectAsync(options);
+    if (connectResult.ResultCode != MqttClientConnectResultCode.Success)
+    {
+        Console.WriteLine($"[ERROR] The broker refused the login for '{mqttSettings.Username}' ({connectResult.ResultCode}). Check the username and password.");
+        Console.WriteLine("[ERROR] Exiting.");
+        Environment.Exit(1);
+    }
+    Console.WriteLine($"[INFO] Connected to broker at {mqttSettings.Host}:{mqttSettings.Port} as {mqttSettings.Username}");
 }
-Console.WriteLine($"Connected to broker at {mqttSettings.Host}:{mqttSettings.Port} as {mqttSettings.Username}");
+catch (Exception ex) when (ex is MQTTnet.Exceptions.MqttCommunicationException or MQTTnet.Exceptions.MqttClientNotConnectedException)
+{
+    Console.WriteLine("[ERROR] Failed to connect to the broker. Ensure broker is running.");
+    Console.WriteLine("[ERROR] Exiting.");
+    Environment.Exit(1);
+}
 
 // Setup Listener
-var listener = new MqttListener(client, readings);
+var listener = new MqttListener(client, readings, registrations);
 await listener.StartAsync();
 
 // Setup Publisher
 var publisher = new MqttPublisher(client);
+
+// Setup Alerts Service
+int alertGenerationInterval = config.GetValue<int>("Alerts:AlertGenerationInterval");
+var interval = TimeSpan.FromSeconds(alertGenerationInterval);
+var alertService = new AlertService(clientStore, interval, publisher);
 
 // Keep running until Ctrl+C is pressed.
 Console.WriteLine("Press Ctrl+C to stop.");
@@ -77,26 +103,16 @@ Console.CancelKeyPress += (sender, e) =>
 // Then publish the bills to mosquitto
 try
 {
-    await foreach (var reading in readings.Reader.ReadAllAsync(stop.Token))
-    {
-        try
-        {
-            var billMessage = billService.HandleReading(reading); 
-            if (billMessage is null) // Incase there was an issue with handling the readings or a duplicate reading has been processed
-            {
-                continue;
-            }
-            var billMessageJson = MessageJson.Serialize<BillMessage>(billMessage);
+    // Run the RegistrationProcessor to process incoming registrations
+    var registrationTask = new RegistrationProcessor(registrations, registrationService, publisher).StartAsync(stop.Token);
 
-            // Publish bill messages to the 'bills/{meterId} topic
-            await publisher.PublishAsync($"bills/{billMessage.MeterId}", billMessageJson);
-        }
-        // TODO: More detailed exception handling and errors
-        catch (Exception ex)
-        {
-            Console.WriteLine($"Error handling reading: {ex.Message}");
-        }
-    }
+    // Run the ReadingProcessor to process incoming readings
+    var readingsTask = new ReadingProcessor(readings, billService, publisher).StartAsync(stop.Token);
+
+    // Simulate alerts using the alert service
+    var alertTask = alertService.StartAsync(stop.Token);
+
+    await Task.WhenAll(registrationTask, readingsTask, alertTask);
 }
 
 catch (OperationCanceledException)

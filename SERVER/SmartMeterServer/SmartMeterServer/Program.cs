@@ -18,6 +18,7 @@ Console.WriteLine("[INFO] Smart Meter Server is running...");
 var config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
+    .AddUserSecrets<Program>()
     .AddEnvironmentVariables()
     .Build();
 
@@ -52,14 +53,23 @@ var client = new MqttClientFactory().CreateMqttClient();
 var options = new MqttClientOptionsBuilder()
      .WithTcpServer(mqttSettings.Host, mqttSettings.Port)
      .WithClientId(mqttSettings.ClientId)
+     .WithCredentials(mqttSettings.Username, mqttSettings.Password)
      .Build();
 
 // Check for any exceptions when trying to use the client for the listener/publisher
 try
 {
     // Connect and wait for broker to answer first.
-    await client.ConnectAsync(options);
-    Console.WriteLine($"[INFO] Connected to broker at {mqttSettings.Host}:{mqttSettings.Port}");
+    // MQTTnet doesn't raise an error when the broker refuses a login,
+    // so check the result ourselves and stop with a clear message.
+    var connectResult = await client.ConnectAsync(options);
+    if (connectResult.ResultCode != MqttClientConnectResultCode.Success)
+    {
+        Console.WriteLine($"[ERROR] The broker refused the login for '{mqttSettings.Username}' ({connectResult.ResultCode}). Check the username and password.");
+        Console.WriteLine("[ERROR] Exiting.");
+        Environment.Exit(1);
+    }
+    Console.WriteLine($"[INFO] Connected to broker at {mqttSettings.Host}:{mqttSettings.Port} as {mqttSettings.Username}");
 }
 catch (Exception ex) when (ex is MQTTnet.Exceptions.MqttCommunicationException or MQTTnet.Exceptions.MqttClientNotConnectedException)
 {

@@ -1,4 +1,12 @@
 {
     "dotnet.defaultSolution": "SERVER/SmartMeterServer/SmartMeterServer.slnx",
-    "FSharp.suggestGitignore": false
+    "FSharp.suggestGitignore": false,
+    "files.exclude": {
+        "**/.git": true,
+        "**/.svn": true,
+        "**/.hg": true,
+        "**/.jj": true,
+        "**/.DS_Store": true,
+        "**/Thumbs.db": true
+    }
 }

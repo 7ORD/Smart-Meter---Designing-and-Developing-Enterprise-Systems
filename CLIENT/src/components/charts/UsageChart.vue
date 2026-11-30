@@ -1,123 +1,84 @@
 <script setup lang="ts">
+import { computed } from 'vue';
 import {
     Chart as ChartJS,
-    TimeScale,
+    BarElement,
+    CategoryScale,
     LinearScale,
-    PointElement,
-    LineElement,
-    Filler,
     Tooltip,
-    Legend,
     type ChartOptions,
-} from "chart.js"; import { Line } from 'vue-chartjs';
-import 'chartjs-adapter-date-fns';
+} from 'chart.js';
+import { Bar } from 'vue-chartjs';
+import { useMqttStore } from '../../stores/mqtt';
 
-ChartJS.register(
-    TimeScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Filler,
-    Tooltip,
-    Legend
-);
+ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
-const now = new Date();
+const mqttStore = useMqttStore();
+const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
 
-const consumption = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(now);
+function localDay(date: Date, offset = 0) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
+}
 
-    date.setHours(now.getHours() - 6 + i);
-    date.setMinutes(0);
-    date.setSeconds(0);
-    date.setMilliseconds(0);
+const data = computed(() => {
+    const closingReadings = new Map<number, number>();
+    for (const reading of mqttStore.readingHistory) {
+        closingReadings.set(localDay(new Date(reading.timestamp)).getTime(), reading.kwh);
+    }
+
+    const today = new Date();
+    const days = Array.from({ length: 30 }, (_, index) => localDay(today, index - 29));
+    const usage = days.map(day => {
+        const previous = closingReadings.get(localDay(day, -1).getTime());
+        const current = closingReadings.get(day.getTime());
+        if (previous === undefined || current === undefined || current < previous) return null;
+
+        return current - previous;
+    });
 
     return {
-        x: date.getTime(),
-        y: Math.random() * (3.1 - 1.0) + 1.0
+        labels: days.map(day => dayLabel.format(day)),
+        datasets: [{
+            label: 'Daily usage',
+            data: usage,
+            backgroundColor: '#a78bfa',
+            borderRadius: 4,
+            maxBarThickness: 24,
+        }],
     };
 });
 
-consumption.push({
-    x: now.getTime(),
-    y: Math.random() * (3.1 - 1.0) + 1.0
-});
+const hasDailyUsage = computed(() => data.value.datasets[0]?.data.some(usage => usage !== null));
 
-
-const data = {
-    datasets: [
-        {
-            label: 'Energy Consumption',
-            data: consumption,
-            borderWidth: 2,
-            pointRadius: 1,
-            pointHoverRadius: 5,
-            tension: 0,
-            borderColor: '#5F34FF',
-        },
-    ],
-};
-
-const options: ChartOptions<'line'> = {
+const options: ChartOptions<'bar'> = {
     responsive: true,
     maintainAspectRatio: false,
-
-    interaction: {
-        intersect: false,
-        mode: 'index' as const,
-    },
-
     plugins: {
-        legend: {
-            display: false,
-        },
-
+        legend: { display: false },
         tooltip: {
             callbacks: {
-                label: (context: any) => {
-                    return ` ${context.parsed.y.toFixed(2)} kWh`;
-                },
+                label: ({ parsed }) => `${parsed.y?.toFixed(2)} kWh`,
             },
         },
     },
-
     scales: {
         x: {
-            type: 'time',
-            time: {
-                unit: 'hour',
-
-                displayFormats: {
-                    hour: 'HH:mm',
-                },
-            },
-
-            grid: {
-                display: false,
-            },
-            ticks: {
-                maxTicksLimit: 12,
-            },
+            grid: { display: false },
+            ticks: { maxTicksLimit: 8, color: '#c5bddf' },
         },
-
         y: {
             beginAtZero: true,
-
-            title: {
-                display: true,
-                text: 'kWh',
-            },
-
-            grid: {
-                color: '#5F34FF1d',
-            },
+            ticks: { color: '#c5bddf' },
+            title: { display: true, text: 'kWh', color: '#c5bddf' },
+            grid: { color: '#393456' },
         },
     },
 };
 </script>
 
 <template>
-    <div class="w-full h-52">
-        <Line :data="data" :options="options" />
+    <div v-if="hasDailyUsage" class="h-44 w-full">
+        <Bar :data="data" :options="options" aria-label="Daily electricity usage over the last 30 days" />
     </div>
+    <p v-else class="py-4 text-sm text-muted">Daily usage appears once readings are available for consecutive days.</p>
 </template>

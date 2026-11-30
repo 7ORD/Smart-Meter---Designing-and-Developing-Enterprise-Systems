@@ -1,67 +1,34 @@
 <script setup lang="ts">
 import { ref, type Component } from 'vue';
-import IconChevronUp from '../assets/IconChevronUp.vue';
-import IconChevronDown from '../assets/IconChevronDown.vue';
 
 const p = defineProps<{
     title?: string;
+    sideTitle?: string;
     icon?: Component;
 }>();
 
 const expanded = ref<boolean>(true);
 
-function beforeEnter(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = '0';
-}
-
-function enter(el: Element) {
-    const element = el as HTMLElement;
-
-    void element.offsetHeight;
-    element.style.height = `${element.scrollHeight}px`;
-}
-
-function afterEnter(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = 'auto';
-}
-
-function beforeLeave(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = `${element.scrollHeight}px`;
-}
-
-function leave(el: Element) {
-    const element = el as HTMLElement;
-
-    void element.offsetHeight;
-    element.style.height = '0';
-}
 
 
 </script>
 
 <template>
-    <div class="flex flex-col w-full">
-        <div v-if="p.title"
-            class="flex flex-row gap-3 bg-header font-semibold text-lg text-white p-3 cursor-pointer duration-100"
-            :class="expanded ? 'rounded-t-lg' : 'rounded-lg'" @click="expanded = !expanded">
-            <component v-if="p.icon" :is="p.icon" class="my-auto" />
-            {{ title }}
-            <component :is="expanded ? IconChevronUp : IconChevronDown" class="my-auto ml-auto" />
-        </div>
+    <div class="flex min-w-0 rounded-2xl border border-panel-edge bg-panel shadow-lg shadow-black/10"
+        :class="p.sideTitle && !p.title ? 'items-center' : 'flex-col'">
+        <component :is="p.title ? 'button' : 'div'" v-if="p.title || p.sideTitle" :type="p.title ? 'button' : undefined"
+            :aria-expanded="p.title ? expanded : undefined"
+            class="flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold"
+            @click="p.title && (expanded = !expanded)">
+            <component :is="p.icon" v-if="p.icon" aria-hidden="true" class="size-5 text-violet-300" />
+            {{ p.title || p.sideTitle }}
 
-        <div class="overflow-hidden">
-            <Transition enter-active-class="transition-[height] duration-300 ease-out"
-                leave-active-class="transition-[height] duration-300 ease-in" @before-enter="beforeEnter" @enter="enter"
-                @after-enter="afterEnter" @before-leave="beforeLeave" @leave="leave">
-                <div v-if="expanded" class="flex flex-col border-header p-3" :class="p.title
-                    ? 'border-x-2 border-b-2 rounded-b-lg'
-                    : 'border-2 rounded-lg'">
-                    <slot />
-                </div>
-            </Transition>
+        </component>
+
+        <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="px-4 py-3" :class="p.title ? 'border-t border-divider' : ''">
+                <slot />
+            </div>
         </div>
     </div>
 </template>

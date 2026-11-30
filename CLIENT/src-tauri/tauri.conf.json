@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Smart Meter",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "identifier": "com.smartmeter.app",
   "build": {
     "frontendDist": "../dist",
@@ -33,6 +33,11 @@
       "icons/icon.icns",
       "icons/icon.ico"
     ],
+    "windows": {
+      "nsis": {
+        "installerTarget": "amd64-unicode"
+      }
+    },
     "android": {
       "debugApplicationIdSuffix": ".debug"
     }

@@ -1,10 +1,16 @@
 <script setup lang="ts">
+import IconElectric from '../assets/IconElectric.vue';
 </script>
 
 <template>
-    <div class="fixed bottom-0 w-full bg-header shadow-[0_-4px_10px_rgba(0,0,0,0.5)]">
-        <div class="my-auto p-3 px-8 text-white/80">
-            Smart Meter v1.0.0
+    <footer class="shrink-0 border-t border-divider text-sm text-muted">
+        <div
+            class="mx-auto flex min-h-14 max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-5 py-3 sm:px-8">
+            <span class="flex items-center gap-2">
+                <IconElectric aria-hidden="true" class="size-5" />
+                Smart Meter v1.0.0
+            </span>
+            <span>Designing and Developing Enterprise Systems</span>
         </div>
-    </div>
+    </footer>
 </template>

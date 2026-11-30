@@ -1,27 +1,20 @@
 <script setup lang="ts">
-import { computed, type Component } from 'vue';
-import { router } from '../../router';
+import type { Component } from 'vue';
 
-const p = defineProps<{
-    link: NavLinkInfo
-}>();
+defineProps<{ link: NavLinkInfo }>();
 
 export type NavLinkInfo = {
-    label: string,
-    to: string
-    icon?: Component
-}
-
-const isCurrentRoute = computed(() =>
-    router.currentRoute.value.path === p.link.to
-);
+    label: string;
+    to: string;
+    icon?: Component;
+};
 </script>
 
 <template>
-    <button @click="router.push(p.link.to)"
-        class="flex flex-row gap-3 py-1 px-5 rounded-2xl hover:bg-white/20 duration-200 cursor-pointer"
-        :class="isCurrentRoute ? 'bg-white/30' : 'bg-white/10'">
-        <component v-if="p.link.icon" :is="p.link.icon" class="my-auto" />
-        {{ p.link.label }}
-    </button>
+    <RouterLink :to="link.to"
+        class="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-muted transition-colors hover:bg-violet-400/10 hover:text-app-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-400"
+        exact-active-class="bg-violet-800 text-white">
+        <component :is="link.icon" v-if="link.icon" aria-hidden="true" class="size-4" />
+        {{ link.label }}
+    </RouterLink>
 </template>

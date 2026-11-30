@@ -44,28 +44,21 @@ function leave(el: Element) {
 </script>
 
 <template>
-    <div class="flex w-full" :class="p.title ? 'flex-col w-full' : p.sideTitle ? 'flex-row' : 'flex-col'">
-        <div v-if="p.title || p.sideTitle"
-            class="flex flex-row gap-3 bg-header font-semibold text-lg text-white p-3  duration-100"
-            :class="title ? expanded ? 'rounded-t-lg cursor-pointer' : 'rounded-lg cursor-pointer' : sideTitle ? 'rounded-l-lg' : 'rounded-lg'"
-            @click="title ? expanded = !expanded : ''">
+    <div class="flex min-w-0 rounded-2xl border border-panel-edge bg-panel shadow-lg shadow-black/10"
+        :class="p.sideTitle && !p.title ? 'items-center' : 'flex-col'">
+        <component :is="p.title ? 'button' : 'div'" v-if="p.title || p.sideTitle" :type="p.title ? 'button' : undefined"
+            :aria-expanded="p.title ? expanded : undefined"
+            class="flex items-center gap-2.5 rounded-2xl px-4 py-3 text-left text-sm font-semibold"
+            @click="p.title && (expanded = !expanded)">
+            <component :is="p.icon" v-if="p.icon" aria-hidden="true" class="size-5 text-violet-300" />
+            {{ p.title || p.sideTitle }}
 
+        </component>
 
-            <component v-if="p.icon" :is="p.icon" class="my-auto" />
-            {{ title ? p.title : sideTitle ? p.sideTitle : '' }}
-            <component v-if="title" :is="expanded ? IconChevronUp : IconChevronDown" class="my-auto ml-auto" />
-        </div>
-
-        <div class="overflow-hidden flex-1">
-            <Transition enter-active-class="transition-[height] duration-300 ease-out"
-                leave-active-class="transition-[height] duration-300 ease-in" @before-enter="beforeEnter" @enter="enter"
-                @after-enter="afterEnter" @before-leave="beforeLeave" @leave="leave">
-                <div v-if="expanded" class="flex flex-col w-full border-header p-3" :class="p.title
-                    ? 'border-x-2 border-b-2 rounded-b-lg'
-                    : p.sideTitle ? 'border-y-2 border-r-2 rounded-r-lg' : 'border-2 rounded-lg'">
-                    <slot />
-                </div>
-            </Transition>
+        <div class="min-w-0 flex-1 overflow-hidden">
+            <div class="px-4 py-3" :class="p.title ? 'border-t border-divider' : ''">
+                <slot />
+            </div>
         </div>
     </div>
 </template>

@@ -6,9 +6,7 @@ import UsageChart from '../charts/UsageChart.vue';
 </script>
 
 <template>
-    <Card title="Today's Usage" :icon="IconChart" class=" col-span-2">
-        <div class="flex flex-row gap-1">
-            <UsageChart />
-        </div>
+    <Card title="Monthly Usage" :icon="IconChart">
+        <UsageChart />
     </Card>
 </template>

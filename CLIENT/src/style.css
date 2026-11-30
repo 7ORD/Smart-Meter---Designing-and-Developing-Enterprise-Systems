@@ -1,12 +1,17 @@
 @import 'tailwindcss';
 
-html,
-body {
-  overscroll-behavior: none;
+@theme {
+  --color-app: #16142d;
+  --color-app-text: #faf8ff;
+  --color-panel: #211e3b;
+  --color-panel-edge: #474468;
+  --color-divider: #393456;
+  --color-muted: #c5bddf;
 }
 
-:root {
-  @theme {
-    --color-header: #5F34FF;
-  }
+html,
+body {
+  background-color: var(--color-app);
+  color: var(--color-app-text);
+  overscroll-behavior: none;
 }

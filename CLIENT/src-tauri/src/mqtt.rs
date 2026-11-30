@@ -130,7 +130,15 @@ pub async fn mqtt_connect(
     }
 
     let (client, mut eventloop) = AsyncClient::new(options, 100);
-    let command_client = client.clone();
+    emit_status(&app, "connecting", None);
+
+    // The first poll completes the MQTT handshake and rejects refused logins.
+    if let Err(error) = eventloop.poll().await {
+        let message = error.to_string();
+        emit_status(&app, "disconnected", Some(message.clone()));
+        return Err(message);
+    }
+
     let (shutdown_tx, mut shutdown_rx) = oneshot::channel::<()>();
 
     {
@@ -145,7 +153,7 @@ pub async fn mqtt_connect(
         });
     }
 
-    emit_status(&app, "connecting", None);
+    emit_status(&app, "connected", None);
 
     // The event loop must remain alive to drive MQTT traffic.
     tauri::async_runtime::spawn(async move {
@@ -202,9 +210,6 @@ pub async fn mqtt_connect(
 
         emit_status(&app, "disconnected", None);
     });
-
-    // The cloned client is intentionally retained in managed state.
-    let _ = command_client;
 
     Ok(())
 }

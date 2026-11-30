@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { ref, type Component } from 'vue';
-import IconChevronUp from '../assets/IconChevronUp.vue';
-import IconChevronDown from '../assets/IconChevronDown.vue';
 
 const p = defineProps<{
     title?: string;
@@ -11,34 +9,6 @@ const p = defineProps<{
 
 const expanded = ref<boolean>(true);
 
-function beforeEnter(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = '0';
-}
-
-function enter(el: Element) {
-    const element = el as HTMLElement;
-
-    void element.offsetHeight;
-    element.style.height = `${element.scrollHeight}px`;
-}
-
-function afterEnter(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = 'auto';
-}
-
-function beforeLeave(el: Element) {
-    const element = el as HTMLElement;
-    element.style.height = `${element.scrollHeight}px`;
-}
-
-function leave(el: Element) {
-    const element = el as HTMLElement;
-
-    void element.offsetHeight;
-    element.style.height = '0';
-}
 
 
 </script>

@@ -25,6 +25,7 @@ export const useMqttStore = defineStore("mqtt", () => {
     const latestBill = ref<MeterBill | null>(null);
     const latestAlert = ref<{ content: string } | null>(null);
     const maxReadingInterval = Math.floor(2_147_483_647 / 1000);
+    const lastReadingTime = ref<string>(new Date().toLocaleString())
     let submittingScheduledReading = false;
 
     watch([debugMode, readingInterval, clientId, () => mqtt.status.value.state],
@@ -169,6 +170,8 @@ export const useMqttStore = defineStore("mqtt", () => {
             readingHistory.value.push({ timestamp: Date.parse(reading.Timestamp), kwh: reading.Kwh });
             readingHistory.value.sort((a, b) => a.timestamp - b.timestamp);
         }
+
+        lastReadingTime.value = new Date().toLocaleString();
     }
 
     return {
@@ -184,6 +187,7 @@ export const useMqttStore = defineStore("mqtt", () => {
         lastReading,
         readingHistory,
         latestBill,
-        latestAlert
+        latestAlert,
+        lastReadingTime
     }
 });

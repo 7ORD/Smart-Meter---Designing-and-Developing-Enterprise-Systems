@@ -55,9 +55,9 @@ public class BillingServicesTests{
         var testClient1 = new ClientMeter("testClient1", testReadingsList);
 
 
-        // Create the clientStore, billService and MockReadingRepository
+        // Create the clientStore, billService
         var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
-        IReadingRepository testMockReadingRepository = new MockReadingRepository();
+        
 
 
         // Adds the created client to the dictionary testClientStore
@@ -72,7 +72,7 @@ public class BillingServicesTests{
 
 
         // Creates the Bill Service Object
-        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+        var testBillService = new BillService(testClientStore, testBillingSettings);
 
         // Act - This handles the readings with the same GUID's
 
@@ -130,9 +130,9 @@ public class BillingServicesTests{
         var testClient1 = new ClientMeter("testClient1", testReadingsList);
 
 
-        // Create the clientStore, billService and MockReadingRepository
+        // Create the clientStore, billService
         var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
-        IReadingRepository testMockReadingRepository = new MockReadingRepository();
+        
 
 
         // Adds the created client to the dictionary testClientStore
@@ -147,7 +147,7 @@ public class BillingServicesTests{
 
 
         // Creates the Bill Service Object
-        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+        var testBillService = new BillService(testClientStore, testBillingSettings);
 
         // Act - This handles the two readings
 
@@ -204,9 +204,8 @@ public class BillingServicesTests{
         var testClient1 = new ClientMeter("testClient1", testReadingsList);
 
 
-        // Create the clientStore, billService and MockReadingRepository
+        // Create the clientStore, billService
         var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
-        IReadingRepository testMockReadingRepository = new MockReadingRepository();
 
 
         // Adds the created client to the dictionary testClientStore
@@ -221,7 +220,7 @@ public class BillingServicesTests{
 
 
         // Creates the Bill Service Object
-        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+        var testBillService = new BillService(testClientStore, testBillingSettings);
 
         // Act - This handles the readings
 
@@ -278,9 +277,9 @@ public class BillingServicesTests{
         var testClient1 = new ClientMeter("testClient1", testReadingsList);
 
 
-        // Create the clientStore, billService and MockReadingRepository
+        // Create the clientStore, billService
         var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
-        IReadingRepository testMockReadingRepository = new MockReadingRepository();
+
 
 
         // Adds the created client to the dictionary testClientStore
@@ -295,7 +294,7 @@ public class BillingServicesTests{
 
 
         // Creates the Bill Service Object
-        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+        var testBillService = new BillService(testClientStore, testBillingSettings);
 
         // Act
 
@@ -382,9 +381,8 @@ public class BillingServicesTests{
         var testClient2 = new ClientMeter("testClient2", testReadingsListCl2);
 
 
-        // Create the clientStore, billService and MockReadingRepository
+        // Create the clientStore, billService
         var testClientStore = new ConcurrentDictionary<string, ClientMeter>();
-        IReadingRepository testMockReadingRepository = new MockReadingRepository();
 
 
         // Adds the created client to the dictionary testClientStore
@@ -400,7 +398,7 @@ public class BillingServicesTests{
 
 
         // Creates the Bill Service Object
-        var testBillService = new BillService(testClientStore, testMockReadingRepository, testBillingSettings);
+        var testBillService = new BillService(testClientStore, testBillingSettings);
 
         // Act
 

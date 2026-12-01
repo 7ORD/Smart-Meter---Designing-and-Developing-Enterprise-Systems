@@ -12,15 +12,18 @@ public class MockReadingRepository : IReadingRepository
         // Will generate 20 readings and add them to the list
         List<MeterReading> mockReadingsList = [];
         Random fixedRand = new();
-        var dayInt = 20;
+        var monthInt = 20;
+        var max = 280;
+        var min = 190;
+
 
         for (int i = 0; i < 20; i++)
         {
             // Generate new reading (trying to make number look realistic)
-            var random = new decimal(fixedRand.NextDouble()*1000);
+            var random = new decimal(fixedRand.NextDouble() * (max - min) + min);
             var timeStamp = DateTime.Today;
-            timeStamp = timeStamp.AddDays(-dayInt);
-            dayInt--;
+            timeStamp = timeStamp.AddMonths(-monthInt);
+            monthInt--;
 
             if (i == 0)
             {
@@ -54,15 +57,17 @@ public class MockReadingRepository : IReadingRepository
         // Will generate 20 readings and add them to the list
         List<MeterReading> mockReadingsList = [];
         Random fixedRand = new();
-        var dayInt = 20;
+        var monthInt = 20;
+        var max = 280;
+        var min = 190;
 
         for (int i = 0; i < 20; i++)
         {
             // Generate new reading (trying to make number look realistic)
-            var random = new decimal(fixedRand.NextDouble()*1000);
+            var random = new decimal(fixedRand.NextDouble() * (max - min) + min);
             var timeStamp = DateTime.Today;
-            timeStamp = timeStamp.AddDays(-dayInt);
-            dayInt--;
+            timeStamp = timeStamp.AddMonths(-monthInt);
+            monthInt--;
 
             if (i == 0)
             {

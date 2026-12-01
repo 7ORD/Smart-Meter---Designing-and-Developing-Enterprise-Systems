@@ -1,7 +1,9 @@
 # Visual Studio cache, never commit
 .vs/
-# Broker password file: 6-digit PINs are easy to crack from their hashes,
-# so this file is shared privately with the team, never committed.
-DOCKER/mosquitto/config/passwords
+# Broker password file: This would be ignored in a production environment,
+# But for demonstration purposes, it's commented out.
+# DOCKER/mosquitto/config/passwords
 
-DOCKER/.env
+# Docker .env file: This would be ignored in a production environment,
+# But for demonstration purposes, it's commented out.
+# DOCKER/.env

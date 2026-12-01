@@ -426,6 +426,7 @@ public class BillingServicesTests{
 
         Assert.That(billingMessage1Cl1 != null && billingMessage2Cl1 != null  && billingMessage1Cl2 != null && billingMessage2Cl2 != null);
 
+
     }
 
 }

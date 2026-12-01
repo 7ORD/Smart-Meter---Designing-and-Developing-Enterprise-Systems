@@ -4,3 +4,5 @@
 # so this file is shared privately with the team, never committed.
 DOCKER/mosquitto/config/passwords
 DOCKER/.env
+SmartMeterServer.Tests/obj/**
+SmartMeterServer.Tests/bin/**

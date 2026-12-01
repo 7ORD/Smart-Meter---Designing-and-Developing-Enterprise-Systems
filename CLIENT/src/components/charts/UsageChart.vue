@@ -9,46 +9,25 @@ import {
     type ChartOptions,
 } from 'chart.js';
 import { Bar } from 'vue-chartjs';
+import { monthlyUsage } from '../../lib/monthlyUsage';
 import { useMqttStore } from '../../stores/mqtt';
 
 ChartJS.register(BarElement, CategoryScale, LinearScale, Tooltip);
 
 const mqttStore = useMqttStore();
-const dayLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+const months = computed(() => monthlyUsage(mqttStore.readingHistory));
+const hasMonthlyUsage = computed(() => months.value.some(month => month.kwh !== null));
 
-function localDay(date: Date, offset = 0) {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + offset);
-}
-
-const data = computed(() => {
-    const closingReadings = new Map<number, number>();
-    for (const reading of mqttStore.readingHistory) {
-        closingReadings.set(localDay(new Date(reading.timestamp)).getTime(), reading.kwh);
-    }
-
-    const today = new Date();
-    const days = Array.from({ length: 30 }, (_, index) => localDay(today, index - 29));
-    const usage = days.map(day => {
-        const previous = closingReadings.get(localDay(day, -1).getTime());
-        const current = closingReadings.get(day.getTime());
-        if (previous === undefined || current === undefined || current < previous) return null;
-
-        return current - previous;
-    });
-
-    return {
-        labels: days.map(day => dayLabel.format(day)),
-        datasets: [{
-            label: 'Daily usage',
-            data: usage,
-            backgroundColor: '#a78bfa',
-            borderRadius: 4,
-            maxBarThickness: 24,
-        }],
-    };
-});
-
-const hasDailyUsage = computed(() => data.value.datasets[0]?.data.some(usage => usage !== null));
+const data = computed(() => ({
+    labels: months.value.map(month => month.label),
+    datasets: [{
+        label: 'Monthly usage',
+        data: months.value.map(month => month.kwh),
+        backgroundColor: '#a78bfa',
+        borderRadius: 4,
+        maxBarThickness: 24,
+    }],
+}));
 
 const options: ChartOptions<'bar'> = {
     responsive: true,
@@ -57,6 +36,7 @@ const options: ChartOptions<'bar'> = {
         legend: { display: false },
         tooltip: {
             callbacks: {
+                afterLabel: ({ dataIndex }) => months.value[dataIndex]?.period ?? '',
                 label: ({ parsed }) => `${parsed.y?.toFixed(2)} kWh`,
             },
         },
@@ -77,8 +57,8 @@ const options: ChartOptions<'bar'> = {
 </script>
 
 <template>
-    <div v-if="hasDailyUsage" class="h-44 w-full">
-        <Bar :data="data" :options="options" aria-label="Daily electricity usage over the last 30 days" />
+    <div v-if="hasMonthlyUsage" class="h-44 w-full">
+        <Bar :data="data" :options="options" aria-label="Monthly electricity usage for the latest 20 reading months" />
     </div>
-    <p v-else class="py-4 text-sm text-muted">Daily usage appears once readings are available for consecutive days.</p>
+    <p v-else class="py-4 text-sm text-muted">Monthly usage appears once readings are available for consecutive months.</p>
 </template>

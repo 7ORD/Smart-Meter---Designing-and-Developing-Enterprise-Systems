@@ -100,6 +100,8 @@ Expected Results:
 
         1. Latest Bill
 
+        2. Monthly Usage History
+
 
 
 Results:
@@ -171,7 +173,7 @@ Test Data:
 
 Expected Results: 
 
-- A small window will pop up over the point, displaying the exact date  of the reading, along with the kWh reading for that day. 
+- A small window will pop up over the point, displaying the exact date  of the reading, along with the kWh reading for that month. 
 
 Results:
 
@@ -183,11 +185,11 @@ Results:
 
 ---------------------------------------------------------------------- 
 
-## Test Name: The "Monthly Usage" chart shows all readings for all the previous recorded days
+## Test Name: The "Monthly Usage" graph shows all readings for all the previous recorded months
 
 Test Steps: 
 
-1. Click on the Home page (or usage screen) 
+1. Click on the Home page
 
 Prerequisites: 
 
@@ -199,7 +201,7 @@ Test Data:
 
 Expected Results: 
 
-- The graph shows all of the recorded readings within the last month, up until the current time.
+- The graph shows all of the recorded readings, up until the current month.
 
 Results:
 
@@ -212,6 +214,39 @@ Results:
 ![Historic Readings Graph Display](<UI/Testing Screenshots/Historic_Readings_Graph_Display.png>)
 
 ------------------------------------------------------------------------- 
+
+## Test Name: The last reading component displays the time and date of the most recent reading.
+
+Test Steps: 
+
+1. Open the Home page
+
+
+Prerequisites: 
+
+- Logged in as an authenticated user 
+
+Test Data: 
+
+- A reading has been sent in/generated from the meter
+
+Expected Results: 
+
+- The last reading date and time matches the date and time of the latest reading which has been sent in through the MQTT Broker.
+
+Results:
+
+✅ **PASSED**
+
+**MQTT Broker showing the latest reading time and date**
+
+![Last Reading Timestamp MQTT](<UI/Testing Screenshots/Last_Reading_Timestamp_MQTT.png>)
+
+**Matching Time and Date displayed on the Home Page**
+
+![Last Reading Display](<UI/Testing Screenshots/Last_Reading_Display.png>)
+
+---------------------------------------------------------------------- 
 
 # Bill Page Tests
 
@@ -255,7 +290,7 @@ Results:
 
 # Usage Page Tests
 
-## Test Name: The "Current Consumption" component displays the most up to date value for today's consumption. 
+## Test Name: The "Current Consumption" component displays the most up to date value for the month's consumption. 
 
 Test Steps: 
 
@@ -274,18 +309,13 @@ Test Data:
 
 Expected Results: 
 
-- The figure displayed must show the most recent data point collected for kWh under the Today Heading. This matches the value that has been generated and sent into the MQTT broker, through the server and back to the client.
+- The figure displayed must show the total kWh reading for the month.
 
 Results:
 
 ✅ **PASSED**
 
-
-**Current Consumption Value sent in through MQTT Broker - received from meter (randomly generated)**
-
-![Current Consumption Value MQTT](<UI/Testing Screenshots/Current_Consumption_Value_MQTT.png>)
-
-**Matching Consumption Value displayed on Client**
+**Consumption Value displayed on Client**
 
 ![Current Consumption kWh Value Displayed](<UI/Testing Screenshots/Current_Consumption_kWh_Value_Displayed.png>)
 

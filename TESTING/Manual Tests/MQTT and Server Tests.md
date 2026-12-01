@@ -128,6 +128,33 @@ Results:
 
 --------------------------------------------------------------------- 
 
+## Test Name: The server should not run without the MQTT broker running beforehand
+
+Test Steps: 
+
+1. Start the server image in docker without starting the MQTT Mosquitto image.
+
+
+Prerequisites: 
+
+- None
+
+
+Expected Results: 
+
+- The server should not run without the MQTT broker running, and should attempt to reconnect, checking that connection.
+
+
+Results:
+
+✅ **PASSED**
+
+**Server doesn't connect, and retries to see if the MQTT broker is connected**
+
+![Server Doesn't Run Without MQTT Broker](<UI/Testing Screenshots/Server_Doesn't_Run_Without_MQTT_Broker.png>)
+
+--------------------------------------------------------------------- 
+
 # Meters Connected Concurrently Tests
 
 ## Test Name: 12 Meters can run concurrently on the server

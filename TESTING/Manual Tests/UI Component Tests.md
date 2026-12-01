@@ -248,7 +248,7 @@ Results:
 
 ---------------------------------------------------------------------- 
 
-# Bill Page Tests
+# Bills Page Tests
 
 ## Test Name: The "Latest Bill" component displays the total bill value within the current billing period for that meter
 
@@ -288,6 +288,39 @@ Results:
 
 ------------------------------------------------------------ 
 
+## Test Name: The "Monthly Usage History" component displays the usage history for the previously collected months for that particular meter.
+
+Test Steps: 
+
+1. The user logs into their account 
+
+2. The user opens the bills menu 
+
+
+Prerequisites: 
+
+- The user is logged in as an authenticated user 
+
+Test Data: 
+
+- Randomly generated historic data has been sent in from the meter.
+
+Expected Results: 
+
+- The "Monthly Usage History" component displays the usage history for the previously collected months for that particular meter.
+
+Results:
+
+✅ **PASSED**
+
+
+**Previous Month's Usage is shown in Monthly Usage History Component**
+
+![Monthly Usage History Table](<UI/Testing Screenshots/Monthly_Usage_History_Table.png>)
+ 
+
+------------------------------------------------------------ 
+
 # Usage Page Tests
 
 ## Test Name: The "Current Consumption" component displays the most up to date value for the month's consumption. 
@@ -321,6 +354,8 @@ Results:
 
 
 ---------------------------------------------------------------------------------------- 
+
+
 
 # Status Page Tests
 

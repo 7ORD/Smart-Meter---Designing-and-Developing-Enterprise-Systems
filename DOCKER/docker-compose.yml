@@ -9,3 +9,14 @@ services:
     volumes:
       - ./mosquitto/config:/mosquitto/config
     restart: unless-stopped
+    
+  server:
+    build:
+      context: ../SERVER/SmartMeterServer
+      dockerfile: SmartMeterServer/Dockerfile
+    depends_on:
+      - mosquitto
+    environment:
+      Mqtt__Host: mosquitto
+      Mqtt__Password: ${SMARTMETER_MQTT_PASSWORD:-} 
+    restart: unless-stopped

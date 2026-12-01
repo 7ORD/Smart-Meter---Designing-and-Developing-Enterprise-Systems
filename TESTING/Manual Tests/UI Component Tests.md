@@ -292,6 +292,37 @@ Results:
 
 ---------------------------------------------------------------------------------------- 
 
+# Status Page Tests
+
+## Test Name: The "Server Connection" component displays the "Reconnecting" Message when connection is lost to the server.
+
+Test Steps: 
+
+1. The user logs into their account 
+
+2. The user opens the Status Tab.
+
+Prerequisites: 
+
+- The server must be connected when logging in, and then disconnected after the user is logged in.
+
+
+Expected Results: 
+
+- The "Server Connection" component displays the "Reconnecting" Message when connection is lost to the server.
+
+Results:
+
+✅ **PASSED**
+
+
+**Server status is reconnecting**
+
+![Status Reconnecting](<UI/Testing Screenshots/Status_Reconnecting.png>)
+
+
+---------------------------------------------------------------------------------------- 
+
 
 
 

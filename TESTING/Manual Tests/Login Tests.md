@@ -27,6 +27,8 @@ Results:
 
 **Valid Meter ID and Password combination are entered, granting access to the home screen**
 
+![Valid Credentials](<UI/Testing Screenshots/Valid_Credentials.png>)
+
 
 --------------------------------------------------------------------- 
 
@@ -51,11 +53,11 @@ Expected Results:
 
 Results:
 
--- **PENDING**
+✅ **PASSED**
 
 **Invalid Meter ID is entered**
 
-
+![Invalid MeterID](<UI/Testing Screenshots/Invalid_MeterID.png>)
 
 --------------------------------------------------------------------- 
 
@@ -82,10 +84,10 @@ Expected Results:
 
 Results:
 
--- **PENDING**
+✅ **PASSED**
 
 **Valid Meter ID is entered, followed by an invalid pin**
 
-
+![Invalid Pin](<UI/Testing Screenshots/Invalid_Pin.png>)
 
 --------------------------------------------------------------------- 

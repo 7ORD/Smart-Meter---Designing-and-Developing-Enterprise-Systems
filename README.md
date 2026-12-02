@@ -11,15 +11,15 @@ The application has been built as an [NSIS](https://nsis.sourceforge.io/Main_Pag
 ## Setting up
 
 1. Clone this repository
-2. Create a file named '.env' in the DOCKER directory, and create a file named 'passwords' in the 'DOCKER/mosquitto/config' directory
+2. Create a file named `.env` in the `/DOCKER` directory, and create a file named `passwords` in the `/DOCKER/mosquitto/config` directory
    
-   DOCKER/.env:
+   `DOCKER/.env:`
    
    ``` dotenv
    SMARTMETER_MQTT_PASSWORD=server2026
    ```
 
-   DOCKER/mosquitto/config/passwords:
+   `DOCKER/mosquitto/config/passwords:`
 
    ``` dotenv
    meter-001:$7$101$9OMJCDJBBIDVmQ+E$x2MUWoHSVRot0giJwvrnY5bWYWd5kDjQgtaGQjdsCksHSKt9sALJpqK7Cb74NJgVy1m4uUB80WPa3455vXw1ng==
@@ -36,7 +36,7 @@ The application has been built as an [NSIS](https://nsis.sourceforge.io/Main_Pag
    meter-012:$7$101$Jme97LT8D8HlyGWn$LwKoR3iB0Tc+9XCzv8ls/cG8rFjOFUtHIzVaFICkJmNQti73AN1EmToDRA2zHlIndfFORGypnXY4CFt3PUK+CQ==
    smartmeter-server:$7$101$C83/qfa0FNUT1ePA$3N/qtjStHZcDjAL2W70jND+ix3xxXvJqhDrRfgG+kRLSnwa0DS1cO3aepDqPYm5CluXwLlVN6WCURaxUpx/LyQ==
    ```
-3. From the /DOCKER directory - run the following command:
+3. From the `/DOCKER` directory - run the following command:
    ```bash
    docker compose up -d --build
    ```
@@ -44,9 +44,9 @@ The application has been built as an [NSIS](https://nsis.sourceforge.io/Main_Pag
    ```bash
    docker ps
    ```
-   You should see 2 containers running - 'server', and 'mosquitto'.
+   You should see 2 containers running - `server`, and `mosquitto`.
 5. Install the client - in the root of the repository, run the `Smart Meter_1.1.0_x64-setup.exe` executable, and follow the installation steps.
-6. Run the client - After installation is complete, run the 'Smart Meter' application.
+6. Run the client - After installation is complete, run the `Smart Meter` application.
 
 ## Login Credentials
 
@@ -66,3 +66,7 @@ You can login to the application using any of the following ID/Passcode combinat
 | meter-010     | 202610       |
 | meter-011     | 202611       |
 | meter-012     | 202612       |
+
+## Disclaimer
+
+Please note that the `passwords` and `.env` files are included in the README for **DEMONSTRATION PURPOSES ONLY** - These would **NOT** be committed in a real product, as they contain sensitive information. For more information, see branch [36-as-securing-broker-with-meter-logins](https://github.com/7ORD/Smart-Meter---Designing-and-Developing-Enterprise-Systems/tree/36-as-securing-broker-with-meter-logins)

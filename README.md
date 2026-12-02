@@ -11,13 +11,14 @@ The application has been built as an [NSIS](https://nsis.sourceforge.io/Main_Pag
 ## Setting up
 
 1. Clone this repository
-2. Create a file named `.env` in the `/DOCKER` directory, and create a file named `passwords` in the `/DOCKER/mosquitto/config` directory
+2. Create a file named `.env` in the `/DOCKER` directory with the following contents:
    
    `DOCKER/.env:`
    
    ``` dotenv
    SMARTMETER_MQTT_PASSWORD=server2026
    ```
+3. Create a file named `passwords` in the `/DOCKER/mosquitto/config` directory with the following contents:
 
    `DOCKER/mosquitto/config/passwords:`
 
@@ -36,17 +37,17 @@ The application has been built as an [NSIS](https://nsis.sourceforge.io/Main_Pag
    meter-012:$7$101$Jme97LT8D8HlyGWn$LwKoR3iB0Tc+9XCzv8ls/cG8rFjOFUtHIzVaFICkJmNQti73AN1EmToDRA2zHlIndfFORGypnXY4CFt3PUK+CQ==
    smartmeter-server:$7$101$C83/qfa0FNUT1ePA$3N/qtjStHZcDjAL2W70jND+ix3xxXvJqhDrRfgG+kRLSnwa0DS1cO3aepDqPYm5CluXwLlVN6WCURaxUpx/LyQ==
    ```
-3. From the `/DOCKER` directory - run the following command:
+4. From the `/DOCKER` directory - run the following command:
    ```bash
    docker compose up -d --build
    ```
-4. Ensure that the Docker containers are running using the following command:
+5. Ensure that the Docker containers are running using the following command:
    ```bash
    docker ps
    ```
    You should see 2 containers running - `server`, and `mosquitto`.
-5. Install the client - in the root of the repository, run the `Smart Meter_1.1.0_x64-setup.exe` executable, and follow the installation steps.
-6. Run the client - After installation is complete, run the `Smart Meter` application.
+6. Install the client - in the root of the repository, run the `Smart Meter_1.1.0_x64-setup.exe` executable, and follow the installation steps.
+7. Run the client - After installation is complete, run the `Smart Meter` application.
 
 ## Login Credentials
 
